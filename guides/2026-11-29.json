@@ -121,6 +121,17 @@
   ],
   "slides": [
     {
+      "kind": "quote",
+      "title": "Yorktown (The World Turned Upside Down)",
+      "parts": [
+        {
+          "text": "The world turned upside down"
+        }
+      ],
+      "name": "Yorktown (The World Turned Upside Down)",
+      "role": "Hamilton: An American Musical"
+    },
+    {
       "kind": "statement",
       "title": "Waiting for God’s promises",
       "parts": [
@@ -192,6 +203,17 @@
       ]
     },
     {
+      "kind": "quote",
+      "title": "Dietrich Bonhoeffer on Mary’s song",
+      "parts": [
+        {
+          "text": "It is also the most passionate, the wildest, and one might almost say the most revolutionary Advent hymn that has ever been sung."
+        }
+      ],
+      "name": "Dietrich Bonhoeffer",
+      "role": "1933 Christmas Sermon"
+    },
+    {
       "kind": "list",
       "title": "For a lot of us, this is the story of Jesus",
       "heading": [
@@ -229,6 +251,67 @@
               "text": "If I believe all of that, I get to go to heaven when I die."
             }
           ]
+        }
+      ]
+    },
+    {
+      "kind": "statement",
+      "title": "Setting the world right",
+      "parts": [
+        {
+          "text": "Setting the world right is going to involve turning some things upside down."
+        }
+      ]
+    },
+    {
+      "kind": "statement",
+      "title": "The implications of my salvation",
+      "parts": [
+        {
+          "text": "What are the implications of "
+        },
+        {
+          "text": "MY salvation",
+          "emphasis": true
+        },
+        {
+          "text": " for the lives of the people around me?"
+        }
+      ]
+    },
+    {
+      "kind": "statement",
+      "title": "Turning my world upside down",
+      "parts": [
+        {
+          "text": "What would Jesus need to turn upside down in "
+        },
+        {
+          "text": "my life",
+          "emphasis": true
+        },
+        {
+          "text": " for the world around me to look a little more like "
+        },
+        {
+          "text": "the world Mary was singing about",
+          "emphasis": true
+        },
+        {
+          "text": "?"
+        }
+      ]
+    },
+    {
+      "kind": "statement",
+      "title": "This week: Mary’s song",
+      "parts": [
+        {
+          "text": "THIS WEEK",
+          "emphasis": true
+        },
+        {
+          "text": "\n\nSpend some time reading Mary’s song."
         }
       ]
     }
