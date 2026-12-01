@@ -60,7 +60,7 @@
     {
       "id": "calendar",
       "title": "Daily Advent Calendar",
-      "description": "Scripture and reflection · 2–5 min",
+      "description": "Scripture and reflection",
       "symbol": "candle",
       "source": "https://d1bsmz3sdihplr.cloudfront.net/media/advent/2026assets/2026-advent-calendar-english-v3.pdf",
       "days": [
@@ -478,7 +478,7 @@
     {
       "id": "road",
       "title": "The Road to Christmas",
-      "description": "24-day devotional · 10–20 min",
+      "description": "24-day devotional",
       "symbol": "star",
       "source": "https://www.bible.com/reading-plans/78620-bibleproject-the-road-to-christmas",
       "days": [
