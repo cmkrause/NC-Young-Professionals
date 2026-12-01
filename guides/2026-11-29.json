@@ -190,6 +190,47 @@
           "text": "The Magnificat\nMARY’S SONG\n\nMAGNIFICAT = MAGNIFY, GLORIFY, PRAISE"
         }
       ]
+    },
+    {
+      "kind": "list",
+      "title": "For a lot of us, this is the story of Jesus",
+      "heading": [
+        {
+          "text": "FOR A LOT OF US, THIS IS THE STORY OF JESUS",
+          "emphasis": true
+        }
+      ],
+      "ordered": false,
+      "items": [
+        {
+          "parts": [
+            {
+              "text": "Human beings have sinned."
+            }
+          ]
+        },
+        {
+          "parts": [
+            {
+              "text": "Our sin has separated us from God."
+            }
+          ]
+        },
+        {
+          "parts": [
+            {
+              "text": "Jesus came into the world to die for our sins so that we could be forgiven."
+            }
+          ]
+        },
+        {
+          "parts": [
+            {
+              "text": "If I believe all of that, I get to go to heaven when I die."
+            }
+          ]
+        }
+      ]
     }
   ]
 }
