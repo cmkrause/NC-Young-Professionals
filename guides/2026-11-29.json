@@ -54,12 +54,59 @@
     }
   ],
   "ideas": [
-    "Whether you wanted the world turned upside down depended on how well it was working for you, which was true at Yorktown and true at the first Christmas.",
-    "Luke records four songs tied to the birth of Jesus: Mary, Zechariah, Simeon, and the angels. They show what people closest to the first Christmas believed God was doing.",
-    "Mary’s song is called the Magnificat, from the Latin word for “magnify” or “praise.”",
-    "Mary belonged to a people who had waited generations for God to keep his promises to Abraham and David, while Babylon, Persia, Greece, and Rome ran the world.",
+    [
+      {
+        "text": "Whether you wanted the world turned upside down depended on how well it was working for you, which was true at Yorktown and true at the first Christmas."
+      },
+      {
+        "text": "[slide 1]",
+        "slide": 1
+      }
+    ],
+    [
+      {
+        "text": "Luke records four songs tied to the birth of Jesus: Mary, Zechariah, Simeon, and the angels."
+      },
+      {
+        "text": "[slide 3]",
+        "slide": 3
+      },
+      {
+        "text": " They show what people closest to the first Christmas believed God was doing."
+      },
+      {
+        "text": "[slide 4]",
+        "slide": 4
+      }
+    ],
+    [
+      {
+        "text": "Mary’s song is called the Magnificat, from the Latin word for “magnify” or “praise.”"
+      },
+      {
+        "text": "[slide 5]",
+        "slide": 5
+      }
+    ],
+    [
+      {
+        "text": "Mary belonged to a people who had waited generations for God to keep his promises to Abraham and David, while Babylon, Persia, Greece, and Rome ran the world."
+      },
+      {
+        "text": "[slide 2]",
+        "slide": 2
+      }
+    ],
     "Gabriel tells Mary that her child is the promise: a king whose kingdom will never end.",
-    "Dietrich Bonhoeffer, preaching in 1933, called Mary’s song the most passionate, wildest, and most revolutionary Advent hymn ever sung.",
+    [
+      {
+        "text": "Dietrich Bonhoeffer, preaching in 1933, called Mary’s song the most passionate, wildest, and most revolutionary Advent hymn ever sung."
+      },
+      {
+        "text": "[slide 6]",
+        "slide": 6
+      }
+    ],
     [
       {
         "text": "Mary sings in the past tense (“He has brought down rulers…”) while Herod is still on the throne. She’s so sure God is keeping his promises that she’s already celebrating, and her song echoes Hannah’s in "
@@ -72,9 +119,40 @@
         "text": "."
       }
     ],
-    "Jesus came to do more than forgive sins. He came to set right a world we’ve made a mess of, which means feeding the hungry and lifting up the humble.",
-    "Zacchaeus shows what that looks like: his encounter with Jesus changed his money, and that was good news for his neighbors.",
-    "This week, read Mary’s song and ask Jesus to show you one thing about the way you live that doesn’t fit the world he came to establish … then do something about it."
+    [
+      {
+        "text": "Jesus came to do more than forgive sins."
+      },
+      {
+        "text": "[slide 7]",
+        "slide": 7
+      },
+      {
+        "text": " He came to set right a world we’ve made a mess of, which means feeding the hungry and lifting up the humble."
+      },
+      {
+        "text": "[slide 8]",
+        "slide": 8
+      }
+    ],
+    [
+      {
+        "text": "Zacchaeus shows what that looks like: his encounter with Jesus changed his money, and that was good news for his neighbors."
+      },
+      {
+        "text": "[slide 9]",
+        "slide": 9
+      }
+    ],
+    [
+      {
+        "text": "This week, read Mary’s song and ask Jesus to show you one thing about the way you live that doesn’t fit the world he came to establish … then do something about it."
+      },
+      {
+        "text": "[slide 10]",
+        "slide": 10
+      }
+    ]
   ],
   "questions": [
     "What’s a song, movie, or musical you could recite from memory?",
@@ -88,7 +166,14 @@
         "passage": "LUK.1.31-33"
       },
       {
-        "text": ". Gabriel tells Mary that her child is the promise her people have waited generations for, even though someone else is in charge. What do you imagine that moment was like for her?"
+        "text": ". Gabriel tells Mary that her child is the promise her people have waited generations for, even though someone else is in charge."
+      },
+      {
+        "text": "[slide 2]",
+        "slide": 2
+      },
+      {
+        "text": " What do you imagine that moment was like for her?"
       }
     ],
     [
@@ -103,7 +188,18 @@
         "text": ". Mary sings that God “has” brought down rulers and “has” lifted up the humble, while Herod is still on his throne. What do you notice about her song? What would it take to celebrate something you haven’t seen yet?"
       }
     ],
-    "It’s easy to love Jesus turning the world upside down, as long as it doesn’t mess with our own lives too much. Where do you notice that tension in yourself?",
+    [
+      {
+        "text": "It’s easy to love Jesus turning the world upside down, as long as it doesn’t mess with our own lives too much."
+      },
+      {
+        "text": "[slide 8]",
+        "slide": 8
+      },
+      {
+        "text": " Where do you notice that tension in yourself?"
+      }
+    ],
     [
       {
         "text": "Read "
@@ -114,10 +210,36 @@
       },
       {
         "text": ". After dinner with Jesus, Zacchaeus gives half his possessions to the poor and repays anyone he cheated four times over. How might your life with Jesus be good news for the people around you?"
+      },
+      {
+        "text": "[slide 9]",
+        "slide": 9
       }
     ],
-    "What would Jesus need to turn upside down in your life for the world around you to look a little more like the world Mary was singing about? Money?",
-    "Read Mary’s song this week and ask Jesus to show you one thing to change. Who in Visalia or Kingsburg could have a better Christmas because of it?"
+    [
+      {
+        "text": "What would Jesus need to turn upside down in your life for the world around you to look a little more like the world Mary was singing about?"
+      },
+      {
+        "text": "[slide 10]",
+        "slide": 10
+      },
+      {
+        "text": " Money?"
+      }
+    ],
+    [
+      {
+        "text": "Read Mary’s song this week and ask Jesus to show you one thing to change."
+      },
+      {
+        "text": "[slide 10]",
+        "slide": 10
+      },
+      {
+        "text": " Who in Visalia or Kingsburg could have a better Christmas because of it?"
+      }
+    ]
   ],
   "slides": [
     {
