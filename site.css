@@ -927,7 +927,6 @@ details:not(.teaser)>summary::after {
   margin: auto;
   font-size: var(--slide-main-size, 1.45em);
   line-height: 1.3;
-  white-space: pre-line;
 }
 
 .controls {
@@ -1433,4 +1432,15 @@ body.dark .seasonal-advent{--season-purple:#bda1cf;--season-rose:#e2a0ba;--seaso
 .text-slide-copy:not(.is-statement):not(.is-quote):not(.is-list) > h2 {
   font-size: var(--slide-main-size, 1.45em);
   line-height: 1.3;
+}
+
+/* JSON \n and \n\n are explicit line breaks in every text-slide format.
+   Apply this to text-bearing elements, not template indentation in containers. */
+.text-slide-copy p,
+.text-slide-copy h2,
+.text-slide-copy .slide-quote,
+.text-slide-copy .slide-list li,
+.text-slide-copy .slide-attribution strong,
+.text-slide-copy .slide-attribution em {
+  white-space: pre-line;
 }
