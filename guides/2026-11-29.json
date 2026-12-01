@@ -201,7 +201,11 @@
       "title": "The Magnificat",
       "parts": [
         {
-          "text": "The Magnificat\nMary’s song\n\nMagnificat = magnify, glorify, praise"
+          "text": "The Magnificat",
+          "emphasis": true
+        },
+        {
+          "text": "\nMary’s song\n\nMagnificat = magnify, glorify, praise"
         }
       ]
     },
