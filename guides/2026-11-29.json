@@ -119,5 +119,77 @@
     "What would Jesus need to turn upside down in your life for the world around you to look a little more like the world Mary was singing about? Money?",
     "Read Mary’s song this week and ask Jesus to show you one thing to change. Who in Visalia or Kingsburg could have a better Christmas because of it?"
   ],
-  "slides": []
+  "slides": [
+    {
+      "kind": "statement",
+      "title": "Waiting for God’s promises",
+      "parts": [
+        {
+          "text": "When is God going to do what God said he was going to do?"
+        }
+      ]
+    },
+    {
+      "kind": "list",
+      "title": "The first four Christmas songs",
+      "heading": [
+        {
+          "text": "THE FIRST FOUR CHRISTMAS SONGS",
+          "emphasis": true
+        }
+      ],
+      "ordered": true,
+      "items": [
+        {
+          "parts": [
+            {
+              "text": "The Song of Mary"
+            }
+          ],
+          "detail": "MOTHER OF JESUS"
+        },
+        {
+          "parts": [
+            {
+              "text": "The Song of Zechariah"
+            }
+          ],
+          "detail": "RELATIVE OF JESUS & JOHN THE BAPTIST’S FATHER"
+        },
+        {
+          "parts": [
+            {
+              "text": "The Song of Simeon"
+            }
+          ],
+          "detail": "FAITHFUL JEWISH MAN"
+        },
+        {
+          "parts": [
+            {
+              "text": "The Song of the Angels"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "statement",
+      "title": "What the first Christmas songs believed",
+      "parts": [
+        {
+          "text": "What did they believe God was doing?\n\nWhat did they believe this child was coming into the world to accomplish?"
+        }
+      ]
+    },
+    {
+      "kind": "statement",
+      "title": "The Magnificat",
+      "parts": [
+        {
+          "text": "The Magnificat\nMARY’S SONG\n\nMAGNIFICAT = MAGNIFY, GLORIFY, PRAISE"
+        }
+      ]
+    }
+  ]
 }

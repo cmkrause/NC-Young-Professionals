@@ -128,6 +128,13 @@ function renderSlide(slide) {
         </div>
       </div>
       <p class="slide-attribution"><strong>${esc(slide.name)}</strong><em>${esc(slide.role)}</em></p>`;
+  } else if (slide.kind === 'list') {
+    layout = ' is-list';
+    const tag = slide.ordered === false ? 'ul' : 'ol';
+    const heading = slide.heading ? slideParts(slide.heading) : esc(slide.title);
+    content = `<h2>${heading}</h2><${tag} class="slide-list">${slide.items.map(item =>
+      '<li>' + slideParts(item.parts) + (item.detail ? '<span class="slide-list-detail">' + esc(item.detail) + '</span>' : '') + '</li>'
+    ).join('')}</${tag}>`;
   } else if (slide.kind === 'statement') {
     layout = ' is-statement';
     content = `<p>${slideParts(slide.parts)}</p>`;
