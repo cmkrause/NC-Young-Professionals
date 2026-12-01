@@ -19,6 +19,9 @@
     },
     "ephesians": {
       "name": "Ephesians"
+    },
+    "before-the-carols": {
+      "name": "Before the Carols"
     }
   },
   "guides": [
@@ -81,6 +84,17 @@
       "published": true,
       "file": "guides/2026-11-22.json",
       "series": "up-here",
+      "speaker": "Forrest Jenan"
+    },
+    {
+      "id": "2026-11-29",
+      "date": "2026-11-29",
+      "title": "Before the Carols, Part 1: Turning the World Upside Down",
+      "partLabel": "Part 1",
+      "sermonTitle": "Turning the World Upside Down",
+      "published": false,
+      "file": "guides/2026-11-29.json",
+      "series": "before-the-carols",
       "speaker": "Forrest Jenan"
     }
   ]
