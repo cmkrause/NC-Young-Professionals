@@ -149,9 +149,9 @@ function renderSlide(slide) {
     </figure>`;
 }
 
-function slideDeck(slides) {
+function slideDeck(slides, backgroundTone = 'light') {
   return `
-    <div class="slide-deck">
+    <div class="slide-deck" data-background-tone="${backgroundTone === 'dark' ? 'dark' : 'light'}">
       <div class="slide-track" id="slide-track" role="region" aria-label="Slide Deck" tabindex="0">
         ${slides.map(renderSlide).join('')}
       </div>
@@ -607,13 +607,15 @@ function renderGuide(guide, isDraft) {
   });
   document.title = guide.title + ' · NC Young Professionals';
 
-  const slideBackground = seriesById.get(guide.series)?.slideBackground;
+  const series = seriesById.get(guide.series);
+  const slideBackground = series?.slideBackground;
+  const slideBackgroundTone = series?.slideBackgroundTone ?? 'light';
   const extraQuestions = (guide.extra || []).filter(question => {
     const text = Array.isArray(question) ? question.map(part => part.text).join('') : question;
     return text.trim().length > 0;
   });
   const slides = guide.slides?.length
-    ? fold('Slide Deck', slideDeck(guide.slides), false, 'slide-deck-section')
+    ? fold('Slide Deck', slideDeck(guide.slides, slideBackgroundTone), false, 'slide-deck-section')
     : '';
   const groupQuestions = extraQuestions.length
     ? fold('NC Young Professionals Discussion Questions', groupQuestionList(guide, extraQuestions))

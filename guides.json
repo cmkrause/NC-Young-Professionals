@@ -15,13 +15,29 @@
           "width": 2048,
           "src": "./slides/mountain-background.webp"
         }
-      ]
+      ],
+      "slideBackgroundTone": "light"
     },
     "ephesians": {
       "name": "Ephesians"
     },
     "before-the-carols": {
-      "name": "Before the Carols"
+      "name": "Before the Carols",
+      "slideBackgroundTone": "dark",
+      "slideBackground": [
+        {
+          "width": 768,
+          "src": "./slides/before-the-carols-background-768.webp"
+        },
+        {
+          "width": 1280,
+          "src": "./slides/before-the-carols-background-1280.webp"
+        },
+        {
+          "width": 1672,
+          "src": "./slides/before-the-carols-background.webp"
+        }
+      ]
     }
   },
   "guides": [

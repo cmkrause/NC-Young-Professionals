@@ -572,8 +572,8 @@ details[open]>.section-body {
   display: flex;
   align-items: center;
   border-radius: 8px;
-  background: rgb(255 255 255 / 26%);
-  color: #262626;
+  background: var(--slide-control-tint, rgb(255 255 255 / 26%));
+  color: var(--slide-ink, #262626);
 }
 
 .slide-controls button {
@@ -781,7 +781,7 @@ details:not(.teaser)>summary::after {
   aspect-ratio: 16/9;
   border-radius: 10px;
   scrollbar-width: none;
-  background: #eeeeee center / contain no-repeat;
+  background: var(--slide-surface, #eeeeee) center / contain no-repeat;
 }
 
 .slide-track:has(.text-slide)::-webkit-scrollbar {
@@ -809,9 +809,9 @@ details:not(.teaser)>summary::after {
   overscroll-behavior-y: contain;
   border-radius: 8px;
   padding: .85em;
-  color: #262626;
+  color: var(--slide-ink, #262626);
   scrollbar-width: thin;
-  scrollbar-color: rgb(38 38 38 / 35%) transparent;
+  scrollbar-color: rgb(var(--slide-rgb, 38 38 38) / 35%) transparent;
 }
 
 .text-slide-copy h2 {
@@ -840,7 +840,7 @@ details:not(.teaser)>summary::after {
     margin-block: 6px;
   }
   .text-slide-copy::-webkit-scrollbar-thumb {
-    background: rgb(38 38 38 / 35%);
+    background: rgb(var(--slide-rgb, 38 38 38) / 35%);
     border: 2px solid transparent;
     background-clip: padding-box;
     border-radius: 999px;
@@ -888,7 +888,7 @@ details:not(.teaser)>summary::after {
   width: 6px;
   left: auto;
   border-radius: 999px;
-  background: rgb(38 38 38 / 10%);
+  background: rgb(var(--slide-rgb, 38 38 38) / 10%);
   pointer-events: none;
 }
 
@@ -896,7 +896,7 @@ details:not(.teaser)>summary::after {
   display: block;
   width: 100%;
   border-radius: inherit;
-  background: rgb(38 38 38 / 35%);
+  background: rgb(var(--slide-rgb, 38 38 38) / 35%);
 }
 
 .text-slide-copy .slide-attribution {
@@ -1402,3 +1402,17 @@ body.dark .seasonal-advent{--season-purple:#bda1cf;--season-rose:#e2a0ba;--seaso
 .seasonal-wick{stroke:var(--muted);stroke-width:1.8}
 .seasonal-flame{fill:var(--season-gold)}
 .seasonal-inner-flame{fill:#fff0b5}
+
+/* Slide contrast follows its background, independently of the site theme. */
+.slide-deck {
+  --slide-ink: #262626;
+  --slide-rgb: 38 38 38;
+  --slide-surface: #eeeeee;
+  --slide-control-tint: rgb(255 255 255 / 26%);
+}
+.slide-deck[data-background-tone="dark"] {
+  --slide-ink: #ffffff;
+  --slide-rgb: 255 255 255;
+  --slide-surface: #190409;
+  --slide-control-tint: rgb(0 0 0 / 20%);
+}
