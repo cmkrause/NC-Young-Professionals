@@ -145,7 +145,7 @@
       "title": "The first four Christmas songs",
       "heading": [
         {
-          "text": "THE FIRST FOUR CHRISTMAS SONGS",
+          "text": "The first four Christmas songs",
           "emphasis": true
         }
       ],
@@ -157,7 +157,7 @@
               "text": "The Song of Mary"
             }
           ],
-          "detail": "MOTHER OF JESUS"
+          "detail": "Mother of Jesus"
         },
         {
           "parts": [
@@ -165,7 +165,7 @@
               "text": "The Song of Zechariah"
             }
           ],
-          "detail": "RELATIVE OF JESUS & JOHN THE BAPTIST’S FATHER"
+          "detail": "Relative of Jesus & John the Baptist’s father"
         },
         {
           "parts": [
@@ -173,7 +173,7 @@
               "text": "The Song of Simeon"
             }
           ],
-          "detail": "FAITHFUL JEWISH MAN"
+          "detail": "Faithful Jewish man"
         },
         {
           "parts": [
@@ -198,7 +198,7 @@
       "title": "The Magnificat",
       "parts": [
         {
-          "text": "The Magnificat\nMARY’S SONG\n\nMAGNIFICAT = MAGNIFY, GLORIFY, PRAISE"
+          "text": "The Magnificat\nMary’s song\n\nMagnificat = magnify, glorify, praise"
         }
       ]
     },
@@ -218,7 +218,7 @@
       "title": "For a lot of us, this is the story of Jesus",
       "heading": [
         {
-          "text": "FOR A LOT OF US, THIS IS THE STORY OF JESUS",
+          "text": "For a lot of us, this is the story of Jesus",
           "emphasis": true
         }
       ],
@@ -271,7 +271,7 @@
           "text": "What are the implications of "
         },
         {
-          "text": "MY salvation",
+          "text": "my salvation",
           "emphasis": true
         },
         {
@@ -299,19 +299,6 @@
         },
         {
           "text": "?"
-        }
-      ]
-    },
-    {
-      "kind": "statement",
-      "title": "This week: Mary’s song",
-      "parts": [
-        {
-          "text": "THIS WEEK",
-          "emphasis": true
-        },
-        {
-          "text": "\n\nSpend some time reading Mary’s song."
         }
       ]
     }
