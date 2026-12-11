@@ -112,6 +112,17 @@
       "file": "guides/2026-11-29.json",
       "series": "before-the-carols",
       "speaker": "Forrest Jenan"
+    },
+    {
+      "id": "2026-12-06",
+      "date": "2026-12-06",
+      "title": "Before the Carols, Part 2: Still Working",
+      "partLabel": "Part 2",
+      "sermonTitle": "Still Working",
+      "published": false,
+      "file": "guides/2026-12-06.json",
+      "series": "before-the-carols",
+      "speaker": "Brian Ross"
     }
   ]
 }
