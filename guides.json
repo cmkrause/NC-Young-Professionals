@@ -123,7 +123,8 @@
       "file": "guides/2026-12-06.json",
       "series": "before-the-carols",
       "speaker": "Brian Ross",
-      "notification_attempt_id": "3f65528c-1f7b-488e-981b-07e743dd4f8e"
+      "notification_sent_at": "2026-12-19T06:25:17+00:00",
+      "groupme_message_id": "179766151732119767"
     }
   ]
 }
