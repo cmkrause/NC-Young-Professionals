@@ -1496,9 +1496,11 @@ body.dark .seasonal-advent{--season-purple:#bda1cf;--season-rose:#e2a0ba;--seaso
   line-height: 1.25;
 }
 .is-picture .picture-source {
-  grid-column: 1 / -1;
+  grid-column: 1;
+  grid-row: 2;
   align-self: end;
-  max-width: calc(100% - var(--slide-control-width));
+  text-align: center;
+  min-width: 0;
   font-size: clamp(.58em, 2cqw, .68em);
   line-height: 1.25;
   margin: 4px 0 0;
