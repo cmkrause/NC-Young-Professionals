@@ -18,7 +18,7 @@
 .season .week-tabs a{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;min-height:53px;padding:7px 2px;line-height:1.25;text-decoration:none;color:var(--text);border:1px solid var(--line);border-radius:8px;text-align:center;overflow-wrap:anywhere}
 .season .week-tabs a span{font-size:.7em;color:var(--muted)}
 .season .week-tabs a strong{font-size:.88em;font-weight:600}
-.season .week-tabs a[aria-current=page]{border-color:var(--purple);box-shadow:inset 0 0 0 1px var(--purple);background:var(--selected)}
+.season .week-tabs a[aria-current=page]{border-color:var(--purple);box-shadow:inset 0 0 0 1px var(--purple);background:var(--ui-active-bg)}
 .season .weekly-hero{text-align:center;padding:10px 0 14px}
 .season .weekly-hero svg{display:block;width:54px;height:86px;margin:0 auto 6px}
 .season .weekly-hero h2{font-size:1.7em}
@@ -72,7 +72,7 @@
 .season .bethlehem-ray{stroke:var(--gold);stroke-width:1.5;stroke-linecap:round;opacity:.6}
 .season .is-complete .bethlehem-shape{fill:var(--gold)}
 .season .is-complete .bethlehem-ray{opacity:1}
-.season .road-marker[aria-current=page]{border-color:var(--purple);box-shadow:inset 0 0 0 1px var(--purple);background:var(--selected)}
+.season .road-marker[aria-current=page]{border-color:var(--purple);box-shadow:inset 0 0 0 1px var(--purple);background:var(--ui-active-bg)}
 .season .road-marker:hover{background:var(--selected)}
 .season .road-number{font-size:.75em;font-weight:500}
 .season .road-marker.is-today .road-number::after{content:"";display:inline-block;background:var(--purple);width:5px;height:5px;border-radius:50%;margin-left:3px;vertical-align:middle}
@@ -107,18 +107,18 @@
 .season .advent-info-button svg{width:23px;height:23px}
 .season .advent-info-button:hover{background:var(--selected);color:var(--text)}
 .season .advent-info-button:focus-visible,.season #advent-info-close:focus-visible{outline:2px solid var(--text);outline-offset:-3px}
-.season .advent-info-dialog{box-sizing:border-box;width:min(650px,calc(100% - 32px));max-width:100%;max-height:calc(100dvh - 32px);padding:20px 24px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--text);font-family:var(--reading-font);font-size:var(--reading-size);line-height:1.55;overflow:auto;overscroll-behavior:contain;text-align:left}
-.season .advent-info-dialog::backdrop{background:#0006}
-body:has(#advent-info-dialog[open]){overflow:hidden}
-.season .advent-info-heading{position:sticky;top:-20px;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);margin-bottom:16px}
-.season .advent-info-heading h2{font-size:1.18em}
-.season #advent-info-close{flex:0 0 44px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--text);font-size:30px;border-radius:50%;cursor:pointer}
-.season #advent-info-close:hover{background:var(--selected)}
 .season .advent-info-content .notice{margin-top:20px}
-@media(max-width:600px){.season .advent-info-dialog{margin:auto 0 0;width:100%;max-height:90dvh;border-radius:18px 18px 0 0;padding:16px 20px max(24px,env(safe-area-inset-bottom))}.season .advent-info-heading{top:-16px}}
+
 
 /* Compact video headings, shared across both Advent reading plans. */
 .season .video-heading{display:flex;align-items:center;gap:.5em;min-width:0}
 .season .video-heading-icon{flex:0 0 1.25em;width:1.25em;height:1.25em;color:currentColor}
 .season .video-heading-title{min-width:0;overflow-wrap:anywhere}
-.season .video-section>summary::after{top:50%;transform:translateY(-50%)}
+
+/* Shared dialog shell retains reading typography for the resource introduction. */
+.season .advent-info-dialog { --dialog-width: 650px; font: var(--reading-size)/1.55 var(--reading-font); }
+.season .advent-info-heading { border-bottom: 1px solid var(--line); }
+.season .road-arrow .ui-icon, .season .week-bottom-nav .ui-icon, .season .breadcrumb .ui-icon { width: 20px; height: 20px; }
+.season .week-bottom-nav a, .season .breadcrumb a { display: inline-flex; align-items: center; gap: 4px; }
+.season .road-arrow { flex-basis: var(--ui-control); min-height: var(--ui-control); border-radius: var(--ui-radius); }
+.season a.road-arrow:hover { background: var(--ui-active-bg); }
