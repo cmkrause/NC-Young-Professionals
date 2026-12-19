@@ -443,6 +443,7 @@ function setDraftIndexing(isDraft){
   }
 }
 async function show(id){
+  groupMode.setGuide(null);
   const request=++navigation;
   const article=document.getElementById('article');
   const entry=id
@@ -686,6 +687,7 @@ function renderGuide(guide, isDraft) {
     if (location.hash !== link.hash) history.pushState(null, '', link.hash);
   };
   openLinkedSlide(location.hash);
+  groupMode.setGuide(guide, slideBackground);
 }
 
 function setupPermalink(id){
@@ -800,6 +802,7 @@ function showSeries(id) {
   return showSermonCollection(name ? 'Sermons in ' + name + ' Series' : 'Series not found', entry => Boolean(name) && entry.series === id, 'series', name ? `Sermons in <strong>${esc(name)}</strong> Series` : 'Series not found');
 }
 async function showSermonCollection(title, matches, kind, heading = esc(title)) {
+  groupMode.setGuide(null);
   const request = ++navigation;
   speakerObserver?.disconnect();
   closeSeriesTooltip();
@@ -883,6 +886,220 @@ async function start(){
     document.getElementById('article').innerHTML='<p>The guide could not load. Please refresh.</p>';
   }
 }
+// A presentation of the existing guide data, not a second independently maintained guide.
+const groupMode = (() => {
+  const byId = id => document.getElementById(id);
+  const modal = byId('group-mode');
+  const launch = byId('group-launch');
+  const settingsPanel = byId('group-settings');
+  const background = byId('group-background');
+  const awake = byId('group-awake');
+  const status = byId('group-wake-status');
+  const setPicker = byId('group-set');
+  const content = byId('group-content');
+  const question = byId('group-question');
+  const follow = byId('group-follow');
+  const followToggle = byId('group-follow-toggle');
+  const progress = byId('group-progress');
+  const next = byId('group-next');
+  const prev = byId('group-prev');
+  let guide, sets = {}, sourceBackground, wakeLock, requesting = false, epoch = 0;
+  let index = 0;
+  const positions = new Map(), activeSets = new Map(), shownFollowUps = new Set();
+  const getPref = key => { try { return localStorage.getItem(key); } catch { return null; } };
+  const savePref = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
+  background.value = getPref('gather-group-background') === 'sermon' ? 'sermon' : 'theme';
+  let keepAwake = getPref('gather-group-awake') === 'true';
+  awake.setAttribute('aria-checked', String(keepAwake));
+  background.addEventListener('change', () => savePref('gather-group-background', background.value));
+  awake.addEventListener('click', () => {
+    keepAwake = !keepAwake;
+    awake.setAttribute('aria-checked', String(keepAwake));
+    savePref('gather-group-awake', String(keepAwake));
+  });
+  const currentKey = () => guide.id + ':' + setPicker.value;
+  const followKey = () => currentKey() + ':' + index;
+  const items = () => sets[setPicker.value] || [];
+  const hasText = value => Array.isArray(value)
+    ? value.some(part => part?.text?.trim() && !part.slide)
+    : typeof value === 'string' && value.trim().length > 0;
+
+  function setGuide(value, slideBackground) {
+    if (modal.open) modal.close();
+    guide = value;
+    sourceBackground = slideBackground;
+    sets = {};
+    if (guide) {
+      const core = (guide.questions || []).filter(hasText).map(text => ({text}));
+      const extra = (guide.extra || []).map((text, i) => ({
+        text, reading: guide.extraReadings?.[i], follow: guide.extraFollowUps?.[i]
+      })).filter(item => hasText(item.text));
+      if (extra.length) sets.yp = extra;
+      if (core.length) sets.nc = core;
+    }
+    launch.hidden = settingsPanel.hidden = Object.keys(sets).length === 0;
+    document.body.classList.toggle('has-group-mode', !launch.hidden);
+  }
+
+  function applyBackground() {
+    modal.classList.remove('group-art');
+    modal.style.removeProperty('--group-art');
+    if (background.value !== 'sermon' || !sourceBackground) return;
+    const variants = Array.isArray(sourceBackground) ? sourceBackground : [{src: sourceBackground}];
+    // Portrait cover scales a landscape image to its height, not its width.
+    const selected = [...variants].sort((a,b) => (b.width || 0) - (a.width || 0))[0];
+    if (!selected?.src) return;
+    const image = new Image();
+    image.onload = () => {
+      if (!modal.open || background.value !== 'sermon' || sourceBackground !== imageSource) return;
+      modal.style.setProperty('--group-art', 'url(' + JSON.stringify(selected.src) + ')');
+      modal.classList.add('group-art');
+    };
+    const imageSource = sourceBackground;
+    image.src = selected.src;
+  }
+
+  function render() {
+    const entries = items();
+    if (!entries.length) return;
+    index = Math.max(0, Math.min(index, entries.length - 1));
+    positions.set(currentKey(), index);
+    const item = entries[index];
+    question.innerHTML = (item.reading ? '<div class="group-reading">' + textHtml(item.reading) + '</div>' : '') + textHtml(item.text);
+    follow.innerHTML = item.follow ? textHtml(item.follow) : '';
+    // Scripture opens separately so the leader returns to the same question.
+    modal.querySelectorAll('a[data-passage]').forEach(link => {
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    });
+    const hasFollow = hasText(item.follow);
+    const showFollow = hasFollow && shownFollowUps.has(followKey());
+    followToggle.hidden = !hasFollow;
+    follow.hidden = !showFollow;
+    followToggle.textContent = showFollow ? 'Hide follow-up' : 'Show follow-up';
+    followToggle.setAttribute('aria-expanded', String(showFollow));
+    byId('group-counter').textContent = 'Question ' + (index + 1) + ' of ' + entries.length;
+    progress.setAttribute('aria-valuemin', '1');
+    progress.setAttribute('aria-valuemax', String(entries.length));
+    progress.setAttribute('aria-valuenow', String(index + 1));
+    progress.innerHTML = entries.map((_, i) => '<span class="' + (i < index ? 'complete' : i === index ? 'current' : '') + '"></span>').join('');
+    prev.disabled = index === 0;
+    next.innerHTML = index === entries.length - 1 ? 'Finish <span aria-hidden="true">✓</span>' : 'Next question <span aria-hidden="true">→</span>';
+    // Long questions receive a modest reduction, with natural vertical scrolling as a fallback.
+    const length = question.textContent.length;
+    question.dataset.length = length > 300 ? 'long' : length > 170 ? 'medium' : 'short';
+    content.scrollTop = 0;
+  }
+
+  function move(delta) {
+    if (index + delta < 0 || index + delta >= items().length) return;
+    index += delta;
+    render();
+  }
+
+  async function requestWake() {
+    if (!keepAwake || !modal.open || document.visibilityState !== 'visible' || wakeLock || requesting) return;
+    if (!navigator.wakeLock) {
+      status.textContent = 'Screen wake lock is unavailable in this browser.';
+      status.hidden = false;
+      return;
+    }
+    requesting = true;
+    const requestEpoch = epoch;
+    try {
+      const lock = await navigator.wakeLock.request('screen');
+      if (!modal.open || !keepAwake || epoch !== requestEpoch || document.visibilityState !== 'visible') {
+        await lock.release();
+        return;
+      }
+      wakeLock = lock;
+      status.hidden = true;
+      lock.addEventListener('release', () => { if (wakeLock === lock) wakeLock = null; });
+    } catch {
+      if (modal.open && epoch === requestEpoch) {
+        status.textContent = 'Could not keep the screen awake.';
+        status.hidden = false;
+      }
+    } finally {
+      requesting = false;
+      if (epoch !== requestEpoch && modal.open) requestWake();
+    }
+  }
+  function releaseWake() {
+    epoch++;
+    if (wakeLock) { const lock = wakeLock; wakeLock = null; lock.release().catch(() => {}); }
+  }
+
+  function open() {
+    if (!guide || !Object.keys(sets).length || modal.open) return;
+    byId('group-title').textContent = guide.sermonTitle || guide.title;
+    setPicker.replaceChildren(...Object.keys(sets).map(key => {
+      const option = document.createElement('option');
+      option.value = key;
+      option.textContent = key === 'yp' ? 'Young Professionals' : 'NC Discussion';
+      return option;
+    }));
+    setPicker.value = activeSets.get(guide.id) || Object.keys(sets)[0];
+    byId('group-set-label').hidden = Object.keys(sets).length < 2;
+    index = positions.get(currentKey()) || 0;
+    status.hidden = true;
+    render();
+    modal.showModal();
+    applyBackground();
+    requestWake();
+  }
+  launch.addEventListener('click', open);
+  byId('group-settings-open').addEventListener('click', () => { settings.close(); open(); });
+  byId('group-close').addEventListener('click', () => modal.close());
+  prev.addEventListener('click', () => move(-1));
+  next.addEventListener('click', () => index === items().length - 1 ? modal.close() : move(1));
+  setPicker.addEventListener('change', () => {
+    activeSets.set(guide.id, setPicker.value);
+    index = positions.get(currentKey()) || 0;
+    render();
+  });
+  followToggle.addEventListener('click', () => {
+    const key = followKey();
+    if (shownFollowUps.has(key)) shownFollowUps.delete(key); else shownFollowUps.add(key);
+    const scroll = content.scrollTop;
+    render();
+    content.scrollTop = scroll;
+    followToggle.focus({preventScroll: true});
+  });
+  modal.addEventListener('close', releaseWake);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') requestWake();
+    else releaseWake();
+  });
+  modal.addEventListener('keydown', event => {
+    if (event.target.matches('select, input') || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      move(event.key === 'ArrowLeft' ? -1 : 1);
+    }
+  });
+  modal.addEventListener('click', event => {
+    const link = event.target.closest('a[data-slide]');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    modal.close();
+    if (openLinkedSlide(link.hash) && location.hash !== link.hash) history.pushState(null, '', link.hash);
+  });
+  let touch;
+  content.addEventListener('touchstart', event => {
+    touch = event.touches.length === 1 && !event.target.closest('a, button') ?
+      {x: event.touches[0].clientX, y: event.touches[0].clientY} : null;
+  }, {passive: true});
+  content.addEventListener('touchcancel', () => { touch = null; });
+  content.addEventListener('touchend', event => {
+    if (!touch || !event.changedTouches.length) return;
+    const dx = event.changedTouches[0].clientX - touch.x, dy = event.changedTouches[0].clientY - touch.y;
+    touch = null;
+    if (Math.abs(dx) >= 60 && Math.abs(dx) > Math.abs(dy) * 1.5) move(dx < 0 ? 1 : -1);
+  }, {passive: true});
+  return {setGuide};
+})();
+
 start();
 
 // Adapt anchor clearance when the header wraps or reading preferences change.
@@ -894,3 +1111,4 @@ if (stickyHeader) {
   updateHeaderHeight();
   new ResizeObserver(updateHeaderHeight).observe(stickyHeader);
 }
+

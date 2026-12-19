@@ -73,3 +73,7 @@ Provider defaults to `youtube` so existing sermon files need no migration. For M
 ## Year-specific seasonal resources
 
 Advent 2026 lives at `/advent-2026/` with `advent-2026.json` and resource/season ID `advent-2026`. Use separate folders and IDs for future seasons (e.g. `advent-2027`). The homepage index points at the year-specific URL. No legacy page redirects are maintained.
+
+
+## Group Mode
+The sermon page presents existing `questions` and `extra` entries individually in a native full-viewport dialog. Young Professionals questions take priority when present; a question-set selector allows switching to NC Discussion questions. Optional `extraReadings` and `extraFollowUps` remain associated by index. Scripture links use the selected translation and open a new tab; slide reference links close the dialog and open the corresponding slide. Arrows, touch swipes and keyboard arrows navigate; position and revealed follow-ups are remembered for the current page session. Group Mode is available through Settings on every viewport and via a floating button on small/touch screens. The background defaults to matching the selected appearance; the optional sermon background uses the existing series image, center-cropped with a dark overlay, reverting to the theme when unavailable. Keep screen awake defaults off; when enabled it uses the Screen Wake Lock API only while the mode is visible and releases on exit or when hidden. Both preferences save locally. No guide JSON changes are needed.
