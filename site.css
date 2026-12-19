@@ -942,11 +942,11 @@ a.series-name:hover, a.speaker-link:hover, a.browse-series:hover,
   text-decoration: none;
 }
 
-/* The permalink is centered beside the title and its metadata, below the series. */
+/* Center the permalink across the complete guide heading, including the series navigation. */
 .guide-heading {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 44px;
-  grid-template-areas: "series series" "title permalink" "metadata permalink" "status status" "field field";
+  grid-template-areas: "series permalink" "title permalink" "metadata permalink" "status status" "field field";
   column-gap: 12px;
   margin-bottom: 12px;
 }
