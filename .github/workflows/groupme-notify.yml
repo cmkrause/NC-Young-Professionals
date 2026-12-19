@@ -1,0 +1,40 @@
+name: GroupMe guide notification
+
+on:
+  push:
+    branches: [main]
+    paths: [guides.json]
+  workflow_dispatch:
+    inputs:
+      guide_id:
+        description: "Unpublished guide ID to test"
+        required: true
+        default: "2026-12-06"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: groupme-notifications
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Configure Git author
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Notify GroupMe and update guide index
+        env:
+          GROUPME_ACCESS_TOKEN: ${{ secrets.GROUPME_ACCESS_TOKEN }}
+          GROUPME_TOPIC_ID: ${{ secrets.GROUPME_TOPIC_ID }}
+        run: python3 .github/scripts/notify_groupme.py
