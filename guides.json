@@ -122,7 +122,8 @@
       "published": false,
       "file": "guides/2026-12-06.json",
       "series": "before-the-carols",
-      "speaker": "Brian Ross"
+      "speaker": "Brian Ross",
+      "notification_attempt_id": "7710f479-630f-4911-9486-00363d7bf201"
     }
   ]
 }
