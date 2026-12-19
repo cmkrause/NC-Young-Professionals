@@ -1444,3 +1444,63 @@ body.dark .seasonal-advent{--season-purple:#bda1cf;--season-rose:#e2a0ba;--seaso
 .text-slide-copy .slide-attribution em {
   white-space: pre-line;
 }
+
+
+/* Picture slides keep the full artwork visible alongside selectable text.
+   Only the caption column reserves room for the deck navigation. */
+.slide-deck { container-type: inline-size; }
+.slide-track .text-slide:has(.is-picture) {
+  padding-bottom: clamp(8px, 2vw, 16px);
+}
+.text-slide-copy.is-picture {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+  gap: clamp(8px, 3cqw, 24px);
+  padding: clamp(2px, 1cqw, 12px);
+  overflow: hidden;
+  align-items: stretch;
+}
+.is-picture .picture-image {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.is-picture .picture-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.is-picture .picture-caption {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  margin-bottom: var(--slide-control-height);
+  overflow-wrap: anywhere;
+}
+.is-picture .picture-caption h2 {
+  font-size: clamp(1em, 4.5cqw, var(--slide-main-size));
+  line-height: 1.12;
+  margin: 0 0 .3em;
+}
+.is-picture .picture-credit {
+  font-size: clamp(.65em, 2.7cqw, .9em);
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.25;
+}
+.is-picture .picture-source {
+  font-size: clamp(.6em, 2.3cqw, .78em);
+  line-height: 1.25;
+  margin-top: .45em;
+}
+.is-picture .picture-source a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .12em;
+}

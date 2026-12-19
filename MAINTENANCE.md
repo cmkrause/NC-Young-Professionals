@@ -44,6 +44,8 @@ Keep the ID stable when correcting a display date. Add optional, unique strings 
 - Set `series` in the guide’s index entry to the shared series key. For a new series, add its image to `slides/` and set that key’s `slideBackground` in the `series` section of `guides.json`. It can be a single path or an array of `{width, src}` entries, all at the same aspect ratio. The viewer selects the smallest width that meets the deck width times the screen pixel density, falling back to the largest file.
 - A statement slide has `kind: "statement"`, an accessible `title`, and `parts`. A quote slide uses `kind: "quote"` with the same fields plus `name` and `role`. Each part has `text` and may set `emphasis: true` for bold italics. Include spaces between parts where needed.
 
+- A picture slide uses `kind: "picture"`, `title`, `src` (relative image path or direct HTTPS image URL), and descriptive `alt`. Optional `heading` parts override the displayed title, `credit` displays the artist or attribution, and `sourceUrl` (HTTPS) and `sourceLabel` provide a linked source/license credit. The image is contained without cropping alongside selectable text. External images depend on their host's availability; use a direct image URL, not a webpage URL.
+
 ## Bible links
 
 `translations.json` defines the selector's translations, YouVersion IDs, default, and source URLs. In a guide, leave text without links as a string. To link a reference in a question, big idea, or scripture credit, use an array of parts with `text` and an optional `passage` such as `JHN.3.16`. Keep punctuation and spacing in the text parts. For disjoint verses, use separate linked parts. The reader's choice changes link destinations only.

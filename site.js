@@ -135,6 +135,21 @@ function renderSlide(slide) {
     content = `<h2>${heading}</h2><${tag} class="slide-list">${slide.items.map(item =>
       '<li>' + slideParts(item.parts) + (item.detail ? '<span class="slide-list-detail">' + esc(item.detail) + '</span>' : '') + '</li>'
     ).join('')}</${tag}>`;
+  } else if (slide.kind === 'picture') {
+    layout = ' is-picture';
+    const credit = slide.credit ? `<p class="picture-credit">${esc(slide.credit)}</p>` : '';
+    const source = slide.sourceUrl && /^https:\/\//i.test(slide.sourceUrl)
+      ? `<p class="picture-source"><a href="${esc(slide.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(slide.sourceLabel || 'Image source')}</a></p>`
+      : '';
+    content = `
+      <div class="picture-image">
+        <img src="${esc(slide.src)}" alt="${esc(slide.alt || slide.title)}" loading="lazy" decoding="async" draggable="false" referrerpolicy="no-referrer">
+      </div>
+      <div class="picture-caption">
+        <h2>${slide.heading ? slideParts(slide.heading) : esc(slide.title)}</h2>
+        ${credit}
+        ${source}
+      </div>`;
   } else if (slide.kind === 'statement') {
     layout = ' is-statement';
     content = `<p>${slideParts(slide.parts)}</p>`;

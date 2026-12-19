@@ -36,7 +36,15 @@
     ],
     "We wait for different things at every stage of life, and some of them are heavy: a medical result, an apology, an answer to a prayer, or whether God is there at all.",
     "The hardest part of waiting is not knowing how much longer. We rarely ask what the waiting is doing to us.",
-    "We don't get to decide how long we wait. We do get to decide who we become while we're waiting.",
+    [
+      {
+        "text": "We don't get to decide how long we wait. We do get to decide who we become while we're waiting."
+      },
+      {
+        "text": "[slide 1]",
+        "slide": 1
+      }
+    ],
     [
       {
         "text": "God's people waited generations for the Savior promised in "
@@ -63,7 +71,15 @@
         "text": ")."
       }
     ],
-    "Jesus didn't wait for the world to get its act together before entering it. Rembrandt's unfinished painting of Simeon holding Jesus is a picture of a man who found peace before his story was finished. You don't have to wait until yours is finished to trust the One who is writing it."
+    [
+      {
+        "text": "Jesus didn't wait for the world to get its act together before entering it. Rembrandt's unfinished painting of Simeon holding Jesus is a picture of a man who found peace before his story was finished. You don't have to wait until yours is finished to trust the One who is writing it."
+      },
+      {
+        "text": "[slide 2]",
+        "slide": 2
+      }
+    ]
   ],
   "questions": [
     "How closely do you track your deliveries? What's the most excited you've ever been about something small that arrived?",
@@ -80,7 +96,15 @@
         "text": ". Simeon had been promised by the Holy Spirit that he would see the Messiah before he died. What stands out to you about the way Simeon waited?"
       }
     ],
-    "We don't get to decide how long we wait. We do get to decide who we become while we're waiting. What is waiting doing to you right now: making you more patient or more demanding?",
+    [
+      {
+        "text": "We don't get to decide how long we wait. We do get to decide who we become while we're waiting. What is waiting doing to you right now: making you more patient or more demanding?"
+      },
+      {
+        "text": "[slide 1]",
+        "slide": 1
+      }
+    ],
     [
       {
         "text": "Read "
@@ -108,5 +132,36 @@
       }
     ]
   ],
-  "slides": []
+  "slides": [
+    {
+      "kind": "statement",
+      "title": "Who we become while we wait",
+      "parts": [
+        {
+          "text": "We don’t get to decide how long we wait for something.\n\nWe do get to decide "
+        },
+        {
+          "text": "who we become",
+          "emphasis": true
+        },
+        {
+          "text": " while we’re waiting."
+        }
+      ]
+    },
+    {
+      "kind": "picture",
+      "title": "Simeon in the Temple",
+      "heading": [
+        {
+          "text": "Simeon in\nthe Temple"
+        }
+      ],
+      "src": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Rembrandt_-_Circumcision_-_WGA19111.jpg",
+      "alt": "Rembrandt’s painting of an elderly Simeon holding the infant Jesus, with a woman standing behind him.",
+      "credit": "REMBRANDT VAN RIJN · 1669",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rembrandt_-_Circumcision_-_WGA19111.jpg",
+      "sourceLabel": "Wikimedia Commons · Public domain"
+    }
+  ]
 }
