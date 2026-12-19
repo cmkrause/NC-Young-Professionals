@@ -15,14 +15,18 @@
   --ui-dialog-radius: 16px;
   --ui-dialog-padding: 24px;
   --ui-gap: 8px;
-  --ui-focus: 2px solid var(--text);
-  --ui-active-bg: var(--selected);
-  --ui-active-line: var(--text);
   --ui-font: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
 }
 
 * {
   box-sizing: border-box;
+}
+
+/* Resolve theme-dependent tokens on the themed element, not :root. */
+body, #group-mode.group-art {
+  --ui-focus: 2px solid var(--text);
+  --ui-active-bg: var(--selected);
+  --ui-active-line: var(--text);
 }
 
 body {
