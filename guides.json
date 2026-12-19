@@ -27,15 +27,11 @@
       "slideBackground": [
         {
           "width": 768,
-          "src": "./slides/before-the-carols-background-768.webp"
+          "src": "./slides/before-the-carols-red-768.webp"
         },
         {
           "width": 1280,
-          "src": "./slides/before-the-carols-background-1280.webp"
-        },
-        {
-          "width": 1672,
-          "src": "./slides/before-the-carols-background.webp"
+          "src": "./slides/before-the-carols-red-1280.webp"
         }
       ]
     }

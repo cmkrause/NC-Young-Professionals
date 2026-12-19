@@ -148,8 +148,8 @@ function renderSlide(slide) {
       <div class="picture-caption">
         <h2>${slide.heading ? slideParts(slide.heading) : esc(slide.title)}</h2>
         ${credit}
-        ${source}
-      </div>`;
+      </div>
+      ${source}`;
   } else if (slide.kind === 'statement') {
     layout = ' is-statement';
     content = `<p>${slideParts(slide.parts)}</p>`;

@@ -1447,7 +1447,7 @@ body.dark .seasonal-advent{--season-purple:#bda1cf;--season-rose:#e2a0ba;--seaso
 
 
 /* Picture slides keep the full artwork visible alongside selectable text.
-   Only the caption column reserves room for the deck navigation. */
+   A footer row reserves room for the source and deck navigation. */
 .slide-deck { container-type: inline-size; }
 .slide-track .text-slide:has(.is-picture) {
   padding-bottom: clamp(8px, 2vw, 16px);
@@ -1456,7 +1456,9 @@ body.dark .seasonal-advent{--season-purple:#bda1cf;--season-rose:#e2a0ba;--seaso
   box-sizing: border-box;
   display: grid;
   grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
-  gap: clamp(8px, 3cqw, 24px);
+  grid-template-rows: minmax(0, 1fr) minmax(32px, auto);
+  column-gap: clamp(8px, 3cqw, 24px);
+  row-gap: 0;
   padding: clamp(2px, 1cqw, 12px);
   overflow: hidden;
   align-items: stretch;
@@ -1480,7 +1482,6 @@ body.dark .seasonal-advent{--season-purple:#bda1cf;--season-rose:#e2a0ba;--seaso
   display: flex;
   flex-direction: column;
   justify-content: safe center;
-  margin-bottom: var(--slide-control-height);
   overflow-wrap: anywhere;
 }
 .is-picture .picture-caption h2 {
@@ -1495,9 +1496,13 @@ body.dark .seasonal-advent{--season-purple:#bda1cf;--season-rose:#e2a0ba;--seaso
   line-height: 1.25;
 }
 .is-picture .picture-source {
-  font-size: clamp(.6em, 2.3cqw, .78em);
+  grid-column: 1 / -1;
+  align-self: end;
+  max-width: calc(100% - var(--slide-control-width));
+  font-size: clamp(.58em, 2cqw, .68em);
   line-height: 1.25;
-  margin-top: .45em;
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
 }
 .is-picture .picture-source a {
   color: inherit;
