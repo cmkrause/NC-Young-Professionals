@@ -125,6 +125,17 @@
       "speaker": "Brian Ross",
       "notification_sent_at": "2026-12-19T06:25:17+00:00",
       "groupme_message_id": "179766151732119767"
+    },
+    {
+      "id": "2026-12-13",
+      "date": "2026-12-13",
+      "title": "Before the Carols, Part 3: The Song of Simeon",
+      "partLabel": "Part 3",
+      "sermonTitle": "The Song of Simeon",
+      "published": false,
+      "file": "guides/2026-12-13.json",
+      "series": "before-the-carols",
+      "speaker": "Darrin Cantrell"
     }
   ]
 }
