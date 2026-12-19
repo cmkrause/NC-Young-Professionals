@@ -1428,8 +1428,8 @@ body.dark .seasonal-advent{--season-purple:#bda1cf;--season-rose:#e2a0ba;--seaso
 .slide-list-detail { display: block; font-size: .8em; margin-top: .15em; }
 
 /* Legacy paragraph slides share the same main text scale as other slide types. */
-.text-slide-copy:not(.is-statement):not(.is-quote):not(.is-list) > p,
-.text-slide-copy:not(.is-statement):not(.is-quote):not(.is-list) > h2 {
+.text-slide-copy:not(.is-statement):not(.is-quote):not(.is-list):not(.is-picture) > p,
+.text-slide-copy:not(.is-statement):not(.is-quote):not(.is-list):not(.is-picture) > h2 {
   font-size: var(--slide-main-size, 1.45em);
   line-height: 1.3;
 }
