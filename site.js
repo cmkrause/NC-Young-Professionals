@@ -666,7 +666,7 @@ function renderGuide(guide, isDraft) {
     ${slides}
     ${fold('Scripture Reading', scriptureReading(guide))}
     ${fold('Big Ideas', list(guide.ideas))}
-    ${fold('NC Discussion Questions', list(guide.questions, 'ol'), false, 'nc-discussion-section')}
+    <div class="nc-discussion-wrapper">${fold('NC Discussion Questions', list(guide.questions, 'ol'), false, 'nc-discussion-section')}</div>
     ${groupQuestions}`;
 
   setupSlides();

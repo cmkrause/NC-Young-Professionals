@@ -1525,14 +1525,17 @@ body.dark .seasonal-advent{--season-purple:#bda1cf;--season-rose:#e2a0ba;--seaso
 
 /* Group presentation mode uses the selected reading appearance and font. */
 #group-launch { display:none; position:fixed; z-index:21; bottom:calc(14px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); background:var(--text); color:var(--bg); border:1px solid var(--bg); border-radius:999px; padding:10px 21px; min-height:48px; font-size:16px; font-weight:700; white-space:nowrap; box-shadow:0 4px 18px #0004; }
-#group-launch span { margin-right:5px; }
+#group-launch svg { width:20px; height:20px; flex-shrink:0; }
+#group-launch:not([hidden]) { align-items:center; justify-content:center; gap:8px; }
 @media (max-width: 700px), (pointer: coarse) and (max-width: 1400px) {
-  #group-launch:not([hidden]) { display:block; }
+  #group-launch:not([hidden]) { display:inline-flex; }
   body.has-group-mode article { padding-bottom:90px; }
 }
 #group-settings h3 { font-size:18px; margin:20px 0 0; }
 @media (min-width: 701px) and (pointer: fine), (min-width: 1401px) {
-  #group-launch:not([hidden]) { display:block; position:static; transform:none; margin:12px 0 12px auto; background:var(--bg); color:var(--text); border:1px solid var(--line); box-shadow:none; }
+  .nc-discussion-wrapper { position:relative; }
+  .nc-discussion-wrapper:has(#group-launch:not([hidden])) .nc-discussion-section>summary { padding-inline-end:200px; }
+  #group-launch:not([hidden]) { display:inline-flex; position:absolute; top:2px; right:34px; bottom:auto; left:auto; transform:none; margin:0; min-height:44px; padding:6px 14px; background:var(--bg); color:var(--text); border:1px solid var(--line); box-shadow:none; }
 }
 #group-awake { position:relative; flex:0 0 52px; width:52px; height:44px; border:0; border-radius:6px; background:transparent; padding:0; }
 #group-awake::before { content:''; position:absolute; inset:8px 0; border:1px solid var(--muted); border-radius:999px; background:var(--selected); }
