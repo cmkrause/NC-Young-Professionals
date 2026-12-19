@@ -1534,8 +1534,9 @@ body.dark .seasonal-advent{--season-purple:#bda1cf;--season-rose:#e2a0ba;--seaso
 #group-settings h3 { font-size:18px; margin:20px 0 0; }
 @media (min-width: 701px) and (pointer: fine), (min-width: 1401px) {
   .nc-discussion-wrapper { position:relative; }
-  .nc-discussion-wrapper:has(#group-launch:not([hidden])) .nc-discussion-section>summary { padding-inline-end:200px; }
-  #group-launch:not([hidden]) { display:inline-flex; position:absolute; top:2px; right:34px; bottom:auto; left:auto; transform:none; margin:0; min-height:44px; padding:6px 14px; background:var(--bg); color:var(--text); border:1px solid var(--line); box-shadow:none; }
+  .nc-discussion-wrapper:has(#group-launch:not([hidden])) .nc-discussion-section>summary { padding-inline-end:166px; }
+  #group-launch:not([hidden]) { display:inline-flex; position:absolute; top:6px; right:34px; bottom:auto; left:auto; transform:none; margin:0; min-height:36px; padding:4px 10px; gap:5px; font-size:14px; font-weight:600; line-height:1.2; background:var(--bg); color:var(--text); border:1px solid var(--line); box-shadow:none; }
+  #group-launch svg { width:17px; height:17px; }
 }
 #group-awake { position:relative; flex:0 0 52px; width:52px; height:44px; border:0; border-radius:6px; background:transparent; padding:0; }
 #group-awake::before { content:''; position:absolute; inset:8px 0; border:1px solid var(--muted); border-radius:999px; background:var(--selected); }
