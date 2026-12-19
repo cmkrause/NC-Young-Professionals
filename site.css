@@ -1550,8 +1550,7 @@ body:has(#group-mode[open]) { overflow:hidden; }
 #group-mode.group-art { --bg:#222; --text:#fff; --link:#fff; --muted:#eee; --line:#ffffff66; --selected:#ffffff22; color-scheme:dark; background-image:linear-gradient(#000a,#000b),var(--group-art); background-position:center; background-size:cover; background-repeat:no-repeat; }
 .group-top,.group-info,.group-nav { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .group-top,.group-meta,.group-bottom { width:min(100%, 960px); margin-inline:auto; flex-shrink:0; }
-.group-top h2 { font-size:clamp(17px, 4vw, 24px); line-height:1.2; margin:3px 0 0; overflow-wrap:anywhere; }
-.group-eyebrow { color:var(--muted); font-size:13px; font-weight:600; }
+.group-top h2 { font-size:clamp(17px, 4vw, 24px); line-height:1.2; margin:0; overflow-wrap:anywhere; }
 #group-close,#group-prev { background:transparent; border:1px solid var(--line); border-radius:14px; width:52px; height:52px; flex-shrink:0; font-size:26px; line-height:1; }
 #group-close { border:0; font-size:32px; }
 #group-progress { display:flex; gap:4px; height:5px; margin-bottom:8px; }
