@@ -1,36 +1,3 @@
-let savedTheme;
-try { savedTheme = localStorage.getItem('gather-theme'); } catch {}
-let dark = savedTheme ? savedTheme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-function setTheme() {
-  document.body.classList.toggle('dark', dark);
-  document.getElementById('theme-light').setAttribute('aria-pressed', String(!dark));
-  document.getElementById('theme-dark').setAttribute('aria-pressed', String(dark));
-  document.querySelector('meta[name=theme-color]').content = dark ? '#1c1c1c' : '#fafafa';
-}
-setTheme();
-for (const mode of ['light', 'dark']) {
-  document.getElementById('theme-' + mode).onclick = () => {
-    dark = mode === 'dark';
-    setTheme();
-    try { localStorage.setItem('gather-theme', mode); } catch {}
-  };
-}
-const settings = document.getElementById('reading-settings');
-const settingsOpen = document.getElementById('settings-open');
-settingsOpen.onclick = () => settings.showModal();
-document.getElementById('settings-close').onclick = () => settings.close();
-settings.addEventListener('click', event => {
-  const bounds = settings.getBoundingClientRect();
-  if (event.target === settings && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) settings.close();
-});
-settings.addEventListener('close', () => {
-  document.getElementById('translation-options').hidden = true;
-  document.getElementById('translation').setAttribute('aria-expanded', 'false');
-  document.getElementById('font-picker').open = false;
-  document.getElementById('translation-help').hidden = true;
-  document.getElementById('translation-info').setAttribute('aria-expanded', 'false');
-  settingsOpen.focus();
-});
 // Slide citation links are opt-in and follow the reader across all guides.
 const slideAttributionToggle = document.getElementById('slide-attribution-toggle');
 let showSlideAttribution = false;
@@ -45,69 +12,6 @@ slideAttributionToggle?.addEventListener('click', () => {
   applySlideAttribution();
   try { localStorage.setItem('gather-slide-attribution', String(showSlideAttribution)); } catch {}
 });
-
-const fontPicker = document.getElementById('reading-font');
-const readingFonts = {
-  atkinson: "'Atkinson Hyperlegible Next', system-ui, sans-serif",
-  opendyslexic: "'OpenDyslexic', system-ui, sans-serif",
-  lexend: "'Lexend', system-ui, sans-serif",
-  andika: "'Andika', system-ui, sans-serif"
-};
-try {
-  const storedFont = localStorage.getItem('gather-reading-font');
-  if (Object.hasOwn(readingFonts, storedFont)) fontPicker.value = storedFont;
-} catch {}
-function applyReadingFont() {
-  document.body.style.setProperty('--reading-font', readingFonts[fontPicker.value]);
-  const selected = document.querySelector(`[name="font-choice"][value="${fontPicker.value}"]`);
-  selected.checked = true;
-  const label = document.getElementById('selected-font');
-  label.textContent = selected.nextElementSibling.textContent;
-  label.style.fontFamily = readingFonts[fontPicker.value];
-}
-applyReadingFont();
-document.querySelectorAll('[name="font-choice"]').forEach(input => {
-  input.closest('label').style.fontFamily = readingFonts[input.value];
-  input.addEventListener('change', () => {
-    fontPicker.value = input.value;
-    applyReadingFont();
-    try { localStorage.setItem('gather-reading-font', input.value); } catch {}
-    document.getElementById('font-picker').open = false;
-    document.querySelector('#font-picker summary').focus();
-  });
-});
-const translationInfo = document.getElementById('translation-info');
-translationInfo.onclick = () => {
-  const help = document.getElementById('translation-help');
-  help.hidden = !help.hidden;
-  translationInfo.setAttribute('aria-expanded', String(!help.hidden));
-};
-
-const smaller = document.getElementById('smaller');
-const larger = document.getElementById('larger');
-const baseReadingSize = () => matchMedia('(max-width:500px)').matches ? 17 : 18;
-let readingPercent = 100;
-try {
-  const storedPercent = Number(localStorage.getItem('gather-reading-percent'));
-  const legacySize = Number(localStorage.getItem('gather-reading-size'));
-  if (storedPercent >= 80 && storedPercent <= 160) readingPercent = Math.round(storedPercent / 10) * 10;
-  else if (legacySize >= 15 && legacySize <= 28) readingPercent = Math.max(80, Math.min(160, Math.round(legacySize / baseReadingSize() * 10) * 10));
-} catch {}
-function setReadingSize() {
-  document.body.style.setProperty('--reading-size', baseReadingSize() * readingPercent / 100 + 'px');
-  document.getElementById('reading-size-value').textContent = readingPercent + '%';
-  smaller.disabled = readingPercent <= 80;
-  larger.disabled = readingPercent >= 160;
-}
-function resizeText(delta) {
-  readingPercent = Math.max(80, Math.min(160, readingPercent + delta));
-  setReadingSize();
-  try { localStorage.setItem('gather-reading-percent', String(readingPercent)); } catch {}
-}
-setReadingSize();
-smaller.onclick = () => resizeText(-10);
-larger.onclick = () => resizeText(10);
-matchMedia('(max-width:500px)').addEventListener('change', setReadingSize);
 
 const descriptionHtml = paragraph => esc(paragraph).replace(/\*([^*]+)\*/g, '<em>$1</em>');
 
@@ -351,56 +255,27 @@ function textHtml(value){
 async function setupTranslations(){
   const catalog=await readJson('translations.json');
   const versions=catalog.translations.slice().sort((a,b)=>a.abbreviation.localeCompare(b.abbreviation,'en'));
-  const toggle=document.getElementById('translation');
-  const picker=toggle.closest('.translation-picker');
-  const badge=toggle.querySelector('.translation-abbreviation');
+  const picker=document.getElementById('translation-picker');
   const options=document.getElementById('translation-options');
   let preferred;
   try{preferred=localStorage.getItem('gather-bible-translation')}catch{}
   options.innerHTML = versions.map(({ abbreviation, name }) => `
-    <button type="button" class="translation-option" data-translation="${esc(abbreviation)}">
-      <b>${esc(abbreviation)}</b> — ${esc(name)}
+    <button type="button" class="settings-option" data-value="${esc(abbreviation)}" data-label="${esc(abbreviation)}" aria-pressed="false">
+      <span class="settings-option-copy"><span class="settings-option-name"><b>${esc(abbreviation)}</b> — ${esc(name)}</span></span>
     </button>`).join('');
-  const buttons=[...options.querySelectorAll('button')];
   function applyTranslation(version){
     selectedTranslation=version;
-    badge.textContent=version.abbreviation;
-    toggle.setAttribute('aria-label','Bible link translation: '+version.abbreviation);
-    for(const button of buttons){
-      button.setAttribute('aria-pressed',String(button.dataset.translation===version.abbreviation));
-    }
     document.querySelectorAll('a[data-passage]').forEach(link=>{link.href=bibleUrl(link.dataset.passage)});
   }
-  function setOpen(open){
-    options.hidden=!open;
-    toggle.setAttribute('aria-expanded',String(open));
-    if(open)buttons.find(button=>button.dataset.translation===selectedTranslation.abbreviation)?.focus();
-  }
-  toggle.addEventListener('click',()=>setOpen(options.hidden));
-  options.addEventListener('click',event=>{
-    const button=event.target.closest('[data-translation]');
-    if(!button)return;
-    const version=versions.find(item=>item.abbreviation===button.dataset.translation);
-    applyTranslation(version);
-    try{localStorage.setItem('gather-bible-translation',version.abbreviation)}catch{}
-    toggle.focus();
-    setOpen(false);
-  });
-  picker.addEventListener('keydown',event=>{
-    if(options.hidden||event.key!=='Escape')return;
-    event.preventDefault();
-    event.stopPropagation();
-    toggle.focus();
-    setOpen(false);
-  });
-  picker.addEventListener('focusout',event=>{
-    if(!picker.contains(event.relatedTarget))setOpen(false);
-  });
-  document.addEventListener('click',event=>{
-    if(!picker.contains(event.target))setOpen(false);
-  });
   applyTranslation(versions.find(version=>version.abbreviation===preferred)
     ??versions.find(version=>version.abbreviation===catalog.default));
+  createSettingsPicker(picker, {
+    value: selectedTranslation.abbreviation,
+    onChange(value) {
+      applyTranslation(versions.find(version=>version.abbreviation===value));
+      try{localStorage.setItem('gather-bible-translation',value)}catch{}
+    }
+  });
   picker.hidden=false;
 }
 function list(items, tag = 'ul', type = '') {
@@ -925,7 +800,13 @@ const groupMode = (() => {
   background.value = getPref('gather-group-background') === 'theme' ? 'theme' : 'sermon';
   let keepAwake = getPref('gather-group-awake') === 'true';
   awake.setAttribute('aria-checked', String(keepAwake));
-  background.addEventListener('change', () => savePref('gather-group-background', background.value));
+  createSettingsPicker(byId('background-picker'), {
+    value: background.value,
+    onChange(value) {
+      background.value = value;
+      savePref('gather-group-background', value);
+    }
+  });
   awake.addEventListener('click', () => {
     keepAwake = !keepAwake;
     awake.setAttribute('aria-checked', String(keepAwake));
@@ -1169,4 +1050,3 @@ if (stickyHeader) {
   updateHeaderHeight();
   new ResizeObserver(updateHeaderHeight).observe(stickyHeader);
 }
-
