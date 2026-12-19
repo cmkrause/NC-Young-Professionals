@@ -8,30 +8,10 @@ function bibleUrl(passage){
   return 'https://www.bible.com/bible/'+id+'/'+encodeURIComponent(passage)+'.'+encodeURIComponent(abbreviation.toUpperCase());
 }
 async function setupTranslations(){
-  const catalog=await readJson('../translations.json');
-  const versions=catalog.translations.slice().sort((a,b)=>a.abbreviation.localeCompare(b.abbreviation,'en'));
-  const picker=document.getElementById('translation-picker');
-  const options=document.getElementById('translation-options');
-  let preferred;
-  try{preferred=localStorage.getItem('gather-bible-translation')}catch{}
-  options.innerHTML = versions.map(({ abbreviation, name }) => `
-    <button type="button" class="settings-option" data-value="${esc(abbreviation)}" data-label="${esc(abbreviation)}" aria-pressed="false">
-      <span class="settings-option-copy"><span class="settings-option-name"><b>${esc(abbreviation)}</b> — ${esc(name)}</span></span>
-    </button>`).join('');
-  function applyTranslation(version){
+  await setupTranslationPicker(await readJson('../translations.json'), version => {
     selectedTranslation=version;
     document.querySelectorAll('a[data-passage]').forEach(link=>{link.href=bibleUrl(link.dataset.passage)});
-  }
-  applyTranslation(versions.find(version=>version.abbreviation===preferred)
-    ??versions.find(version=>version.abbreviation===catalog.default));
-  createSettingsPicker(picker, {
-    value: selectedTranslation.abbreviation,
-    onChange(value) {
-      applyTranslation(versions.find(version=>version.abbreviation===value));
-      try{localStorage.setItem('gather-bible-translation',value)}catch{}
-    }
   });
-  picker.hidden=false;
 }
 
 async function readJson(path,options){const response=await fetch(path,options);if(!response.ok)throw Error('Could not load '+path);return response.json()}
@@ -121,7 +101,7 @@ function landing(){
   root.innerHTML='<div class="hero compact-hero"><div class="hero-art">'+config.themes.map((t,j)=>'<div class="hero-candle">'+candle(!before&&j<=i,t.color==='rose')+'<span>'+esc(t.title)+'</span></div>').join('')+'</div><h1>'+esc(config.title)+'</h1><p class="muted">'+(before?'Begins '+shortDate(config.themes[0].start):after?'Christmas season':'Week '+(i+1)+' · '+esc(config.themes[i].title))+'</p></div>'+
   '<section class="card compact-card">'+resourceHeading(rCal)+'<a class="resource-link" href="'+weekHref(i)+'"><span><strong>Week '+(i+1)+' · '+esc(config.themes[i].title)+'</strong><span class="muted resource-count">'+weekCount(rCal,i)+'</span></span><span class="resource-chevron" aria-hidden="true">›</span></a>'+weeklyCandles(rCal,i,true)+'</section>'+
   '<section class="card compact-card">'+resourceHeading(rRoad)+'<a class="resource-link" href="'+href(rRoad,d)+'"><span><span class="muted resource-count">'+esc(roadLabel)+'</span><strong>Day '+(rRoad.days.indexOf(d)+1)+' · '+esc(d.title)+'</strong><span class="muted resource-count">'+n+' of '+rRoad.days.length+' devotionals completed</span></span><span class="resource-chevron" aria-hidden="true">›</span></a><progress aria-label="'+esc(rRoad.title)+' progress" value="'+n+'" max="'+rRoad.days.length+'"></progress></section>'+
-  foot()+'<dialog id="advent-info-dialog" class="advent-info-dialog" aria-labelledby="advent-info-title"><div class="advent-info-heading"><h2 id="advent-info-title"></h2><button id="advent-info-close" type="button" aria-label="Close information" autofocus>×</button></div><div class="advent-info-content"></div></dialog>';
+  foot()+'<dialog id="advent-info-dialog" class="ui-dialog advent-info-dialog" aria-labelledby="advent-info-title"><div class="ui-dialog-heading advent-info-heading"><h2 id="advent-info-title"></h2><button id="advent-info-close" class="ui-dialog-close" type="button" aria-label="Close information" autofocus><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="advent-info-content"></div></dialog>';
   const dialog=root.querySelector('#advent-info-dialog'),closer=root.querySelector('#advent-info-close');
   let opener=null;
   for(const button of root.querySelectorAll('.advent-info-button')){
@@ -161,7 +141,7 @@ function updateWeekCompletion(r,i,d){
 }
 function renderWeek(r,i){
   const t=config.themes[i],days=weekDays(r,i),today=localDate();
-  root.innerHTML='<nav class="breadcrumb" aria-label="Advent navigation"><a href="./">‹ '+esc(config.title)+'</a></nav><h1 class="weekly-title">'+esc(r.title)+'</h1>'+
+  root.innerHTML='<nav class="breadcrumb" aria-label="Advent navigation"><a href="./"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg> '+esc(config.title)+'</a></nav><h1 class="weekly-title">'+esc(r.title)+'</h1>'+
   '<nav class="week-tabs" aria-label="Advent weeks">'+config.themes.map((w,j)=>'<a href="'+weekHref(j)+'"'+(j===i?' aria-current="page"':'')+'><span>Week '+(j+1)+'</span><strong>'+esc(w.title)+'</strong></a>').join('')+'</nav>'+
   '<div class="weekly-hero">'+candle(t.start<=today,t.color==='rose')+'<h2>'+esc(t.title)+'</h2><p class="muted">'+esc(dateRange(days))+'</p></div>'+
   video(t.video,true)+
@@ -170,7 +150,7 @@ function renderWeek(r,i){
     const lit=done(r).has(d.date),isToday=d.date===today;
     return '<section class="weekly-reading'+(isToday?' is-today':'')+'" id="day-'+d.date+'" aria-labelledby="date-'+d.date+'"><div class="reading-heading"><h3 id="date-'+d.date+'">'+esc(humanDate(d.date))+(isToday?' <span class="today-label">· Today</span>':'')+'</h3><button type="button" class="reading-complete" data-complete-date="'+d.date+'" aria-pressed="'+lit+'" aria-label="'+esc((lit?'Mark incomplete: ':'Mark complete: ')+humanDate(d.date))+'">'+completionIcon(lit)+'</button></div><div class="weekly-scripture">'+scriptureMarkup(d)+'</div><div class="weekly-reflection">'+paragraphs(d.reflection)+'</div></section>';
   }).join('')+'</div>'+
-  '<nav class="week-bottom-nav" aria-label="Adjacent weeks">'+(i>0?'<a href="'+weekHref(i-1)+'">‹ '+esc(config.themes[i-1].title)+'</a>':'<span></span>')+(i<config.themes.length-1?'<a href="'+weekHref(i+1)+'">'+esc(config.themes[i+1].title)+' ›</a>':'<a href="./">Advent overview ›</a>')+'</nav><p class="original-week"><a href="'+esc(t.source)+'">Original weekly calendar (PDF) ↗</a></p>'+foot();
+  '<nav class="week-bottom-nav" aria-label="Adjacent weeks">'+(i>0?'<a href="'+weekHref(i-1)+'"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg> '+esc(config.themes[i-1].title)+'</a>':'<span></span>')+(i<config.themes.length-1?'<a href="'+weekHref(i+1)+'">'+esc(config.themes[i+1].title)+' <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></a>':'<a href="./">Advent overview <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></a>')+'</nav><p class="original-week"><a href="'+esc(t.source)+'">Original weekly calendar (PDF) ↗</a></p>'+foot();
   root.querySelectorAll('[data-complete-date]').forEach(btn=>btn.addEventListener('click',()=>{
     const d=days.find(d=>d.date===btn.dataset.completeDate);
     if(d){toggle(r,d);updateWeekCompletion(r,i,d);}
@@ -251,7 +231,7 @@ function fitJourneyPath(){
 function roadCount(r){return done(r).size+' of '+r.days.length+' devotionals completed'}
 function roadNav(r,d){
   const i=r.days.indexOf(d);
-  return '<div class="road-navigation"><div class="road-nav-heading"><span id="road-count" role="status">'+roadCount(r)+'</span><button type="button" class="journey-toggle" aria-expanded="false" aria-controls="journey-panel"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 5h10a4 4 0 0 1 0 8H7a3 3 0 0 0 0 6h10"/></svg><span>Show journey</span></button></div><div class="road-strip-row">'+(i>0?'<a class="road-arrow" href="'+href(r,r.days[i-1])+'" aria-label="Previous day">‹</a>':'<span class="road-arrow" aria-hidden="true"></span>')+'<nav id="road-strip" class="road-strip" aria-label="Devotional days">'+r.days.map((x,j)=>roadMarker(r,x,j,d)).join('')+'</nav>'+(i<r.days.length-1?'<a class="road-arrow" href="'+href(r,r.days[i+1])+'" aria-label="Next day">›</a>':'<span class="road-arrow" aria-hidden="true"></span>')+'</div><div id="journey-panel" hidden>'+roadMap(r,d)+'</div></div>';
+  return '<div class="road-navigation"><div class="road-nav-heading"><span id="road-count" role="status">'+roadCount(r)+'</span><button type="button" class="journey-toggle" aria-expanded="false" aria-controls="journey-panel"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 5h10a4 4 0 0 1 0 8H7a3 3 0 0 0 0 6h10"/></svg><span>Show journey</span></button></div><div class="road-strip-row">'+(i>0?'<a class="road-arrow" href="'+href(r,r.days[i-1])+'" aria-label="Previous day"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg></a>':'<span class="road-arrow" aria-hidden="true"></span>')+'<nav id="road-strip" class="road-strip" aria-label="Devotional days">'+r.days.map((x,j)=>roadMarker(r,x,j,d)).join('')+'</nav>'+(i<r.days.length-1?'<a class="road-arrow" href="'+href(r,r.days[i+1])+'" aria-label="Next day"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></a>':'<span class="road-arrow" aria-hidden="true"></span>')+'</div><div id="journey-panel" hidden>'+roadMap(r,d)+'</div></div>';
 }
 function updateRoadCompletion(r,d){
   const i=r.days.indexOf(d),lit=done(r).has(d.date);
@@ -276,13 +256,13 @@ function centerRoadStrip(){
 }
 function reading(r,d){
   const index=r.days.indexOf(d),isDone=done(r).has(d.date);
-  root.innerHTML='<nav class="breadcrumb" aria-label="Advent navigation"><a href="./">‹ '+esc(config.title)+'</a></nav><h1 class="weekly-title">'+esc(r.title)+'</h1>'+roadNav(r,d)+
+  root.innerHTML='<nav class="breadcrumb" aria-label="Advent navigation"><a href="./"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg> '+esc(config.title)+'</a></nav><h1 class="weekly-title">'+esc(r.title)+'</h1>'+roadNav(r,d)+
   '<div class="road-heading"><div class="road-heading-copy"><p class="muted">Day '+(index+1)+' · '+esc(humanDate(d.date))+(d.date===localDate()?' <span class="today-label">· Today</span>':'')+'</p><h2>'+esc(d.title)+'</h2></div><button type="button" id="road-complete-top" class="reading-complete" aria-pressed="'+isDone+'" aria-label="'+(isDone?'Mark incomplete: ':'Mark complete: ')+'Day '+(index+1)+'">'+completionIcon(isDone)+'</button></div>'+
   section('Devotional Reading',paragraphs(d.reading),true)+video(d.video)+
   section('Scripture Reading',scriptureMarkup(d),true)+
   section('Reflection Exercises',paragraphs(d.reflection),true)+(d.closing?'<div class="section">'+paragraphs(d.closing)+'</div>':'')+
   '<button class="action complete-button" id="complete" type="button" aria-pressed="'+isDone+'">'+(isDone?'✓ Completed · Mark incomplete':'Mark day as complete')+'</button>'+
-  '<nav class="week-bottom-nav road-bottom-nav" aria-label="Adjacent devotional days">'+(index>0?'<a href="'+href(r,r.days[index-1])+'">‹ Previous day</a>':'<span></span>')+(index<r.days.length-1?'<a href="'+href(r,r.days[index+1])+'">Next day ›</a>':'<a href="./">Advent overview ›</a>')+'</nav><p class="original-week"><a href="'+esc(r.source)+'">Original reading plan ↗</a></p>'+foot();
+  '<nav class="week-bottom-nav road-bottom-nav" aria-label="Adjacent devotional days">'+(index>0?'<a href="'+href(r,r.days[index-1])+'"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg> Previous day</a>':'<span></span>')+(index<r.days.length-1?'<a href="'+href(r,r.days[index+1])+'">Next day <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></a>':'<a href="./">Advent overview <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></a>')+'</nav><p class="original-week"><a href="'+esc(r.source)+'">Original reading plan ↗</a></p>'+foot();
   const change=()=>{toggle(r,d);updateRoadCompletion(r,d)};
   root.querySelector('#complete').addEventListener('click',change);
   root.querySelector('#road-complete-top').addEventListener('click',change);
