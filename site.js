@@ -897,6 +897,7 @@ const groupMode = (() => {
   const status = byId('group-wake-status');
   const setPicker = byId('group-set');
   const content = byId('group-content');
+  const card = byId('group-card');
   const question = byId('group-question');
   const follow = byId('group-follow');
   const followToggle = byId('group-follow-toggle');
@@ -960,6 +961,50 @@ const groupMode = (() => {
     image.src = selected.src;
   }
 
+  // Measure the actual card (including scripture, links and visible follow-ups).
+  // One algorithm for every viewport; keep a readable floor and a comfortable ceiling.
+  function fitQuestion() {
+    if (!modal.open || !content.clientHeight || !content.clientWidth) return;
+    const min = 24;
+    const max = Math.max(min, Math.floor(Math.min(120, modal.clientWidth * .12, modal.clientHeight * .085)));
+    const heightBudget = Math.floor(content.clientHeight * .94);
+    const apply = size => card.style.setProperty('--group-font-size', size + 'px');
+    const fits = size => {
+      apply(size);
+      // The card is non-shrinking, so this is its natural, fully wrapped height.
+      return card.getBoundingClientRect().height <= heightBudget &&
+        card.scrollWidth <= card.clientWidth + 1;
+    };
+    // Most short questions can use the ceiling immediately.
+    if (fits(max)) return;
+    // If even the readable minimum exceeds the budget, preserve it and allow scrolling.
+    if (!fits(min)) return;
+    let low = min, high = max - 1;
+    while (low < high) {
+      const mid = Math.ceil((low + high) / 2);
+      if (fits(mid)) low = mid;
+      else high = mid - 1;
+    }
+    apply(low);
+  }
+
+  let fitQueued = false;
+  function queueFit() {
+    if (!modal.open || fitQueued) return;
+    fitQueued = true;
+    requestAnimationFrame(() => {
+      fitQueued = false;
+      fitQuestion();
+    });
+  }
+  // Observe the available space, not the card whose size we change.
+  if ('ResizeObserver' in window) new ResizeObserver(queueFit).observe(content);
+  else window.addEventListener('resize', queueFit);
+  if (document.fonts) {
+    document.fonts.ready.then(queueFit);
+    document.fonts.addEventListener('loadingdone', queueFit);
+  }
+
   function render() {
     const entries = items();
     if (!entries.length) return;
@@ -986,9 +1031,7 @@ const groupMode = (() => {
     progress.innerHTML = entries.map((_, i) => '<span class="' + (i < index ? 'complete' : i === index ? 'current' : '') + '"></span>').join('');
     prev.disabled = index === 0;
     next.innerHTML = index === entries.length - 1 ? 'Finish <span aria-hidden="true">✓</span>' : 'Next question <span aria-hidden="true">→</span>';
-    // Long questions receive a modest reduction, with natural vertical scrolling as a fallback.
-    const length = question.textContent.length;
-    question.dataset.length = length > 300 ? 'long' : length > 170 ? 'medium' : 'short';
+    fitQuestion();
     content.scrollTop = 0;
   }
 
@@ -1046,6 +1089,7 @@ const groupMode = (() => {
     status.hidden = true;
     render();
     modal.showModal();
+    fitQuestion();
     applyBackground();
     requestWake();
   }
