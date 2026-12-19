@@ -1,6 +1,7 @@
 """Announce published guides through GroupMe and record delivery in guides.json."""
 import json
 import os
+import re
 import subprocess
 import time
 import uuid
@@ -72,6 +73,37 @@ def record_message(data, guide, posted):
     print(f"Recorded notification for {guide['id']}.")
 
 
+def build_message(guide, test):
+    sermon_date = datetime.fromisoformat(guide["date"])
+    heading = f"📖 New Sermon Discussion Guide from {sermon_date:%B} {sermon_date.day}"
+    if test:
+        heading = "TEST: " + heading
+    title = guide.get("sermonTitle") or guide["title"]
+    speaker = guide.get("speaker")
+    header = "\n\n".join([heading, "\n".join(filter(None, [title, speaker]))])
+    link = SITE + "?" + urlencode({"week": guide["id"]})
+
+    content = json.loads(Path(guide["file"]).read_text(encoding="utf-8"))
+    paragraphs = content.get("description") or []
+    if isinstance(paragraphs, str):
+        paragraphs = [paragraphs]
+    description = "\n\n".join(paragraphs)
+    description = re.sub(r"(?<!\*)\*([^*\n]+)\*(?!\*)", r"“\1”", description)
+
+    # Count UTF-16 units conservatively, including emoji and all line breaks.
+    suffix = "\n\n" + link
+    if not description:
+        return header + suffix
+    prefix = header + "\n\n"
+    available = 1000 - len((prefix + suffix).encode("utf-16-le")) // 2
+    if available < 1:
+        raise ValueError("Guide header and link are too long for GroupMe.")
+    if len(description.encode("utf-16-le")) // 2 > available:
+        shortened = description.encode("utf-16-le")[:2 * (available - 1)]
+        description = shortened.decode("utf-16-le", errors="ignore").rstrip() + "…"
+    return prefix + description + suffix
+
+
 def announce(data, guide, test):
     if guide.get("notification_sent_at") or guide.get("groupme_message_id"):
         print(f"Skipping {guide['id']}: notification already recorded.")
@@ -92,11 +124,10 @@ def announce(data, guide, test):
         raise RuntimeError("Prior delivery is uncertain. Check the Topic before clearing the attempt ID.")
     if not test:
         wait_until_live(guide["id"])
+    text = build_message(guide, test)
     attempt = str(uuid.uuid4())
     guide["notification_attempt_id"] = attempt
     save_index(data, f"Record GroupMe notification attempt for {guide['id']}")
-    heading = "TEST: New sermon discussion guide" if test else "New sermon discussion guide"
-    text = f"{heading}\n{guide['title']}\n{SITE}?week={guide['id']}"
     status, result = request_json(url, token, {"message": {"source_guid": attempt, "text": text}})
     if status != 201:
         raise RuntimeError(f"Unexpected GroupMe status: {status}")
