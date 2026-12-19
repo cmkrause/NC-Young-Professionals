@@ -1531,7 +1531,9 @@ body.dark .seasonal-advent{--season-purple:#bda1cf;--season-rose:#e2a0ba;--seaso
   body.has-group-mode article { padding-bottom:90px; }
 }
 #group-settings h3 { font-size:18px; margin:20px 0 0; }
-#group-settings-open { width:100%; margin-top:15px; }
+@media (min-width: 701px) and (pointer: fine), (min-width: 1401px) {
+  #group-launch:not([hidden]) { display:block; position:static; transform:none; margin:12px 0 12px auto; background:var(--bg); color:var(--text); border:1px solid var(--line); box-shadow:none; }
+}
 #group-awake { position:relative; flex:0 0 52px; width:52px; height:44px; border:0; border-radius:6px; background:transparent; padding:0; }
 #group-awake::before { content:''; position:absolute; inset:8px 0; border:1px solid var(--muted); border-radius:999px; background:var(--selected); }
 #group-awake::after { content:''; position:absolute; top:12px; left:4px; width:20px; height:20px; border-radius:50%; background:var(--muted); }

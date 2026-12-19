@@ -666,7 +666,7 @@ function renderGuide(guide, isDraft) {
     ${slides}
     ${fold('Scripture Reading', scriptureReading(guide))}
     ${fold('Big Ideas', list(guide.ideas))}
-    ${fold('NC Discussion Questions', list(guide.questions, 'ol'))}
+    ${fold('NC Discussion Questions', list(guide.questions, 'ol'), false, 'nc-discussion-section')}
     ${groupQuestions}`;
 
   setupSlides();
@@ -908,7 +908,7 @@ const groupMode = (() => {
   const positions = new Map(), activeSets = new Map(), shownFollowUps = new Set();
   const getPref = key => { try { return localStorage.getItem(key); } catch { return null; } };
   const savePref = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
-  background.value = getPref('gather-group-background') === 'sermon' ? 'sermon' : 'theme';
+  background.value = getPref('gather-group-background') === 'theme' ? 'theme' : 'sermon';
   let keepAwake = getPref('gather-group-awake') === 'true';
   awake.setAttribute('aria-checked', String(keepAwake));
   background.addEventListener('change', () => savePref('gather-group-background', background.value));
@@ -938,6 +938,7 @@ const groupMode = (() => {
       if (core.length) sets.nc = core;
     }
     launch.hidden = settingsPanel.hidden = Object.keys(sets).length === 0;
+    if (!launch.hidden) document.querySelector('.nc-discussion-section')?.before(launch);
     document.body.classList.toggle('has-group-mode', !launch.hidden);
   }
 
@@ -1049,7 +1050,6 @@ const groupMode = (() => {
     requestWake();
   }
   launch.addEventListener('click', open);
-  byId('group-settings-open').addEventListener('click', () => { settings.close(); open(); });
   byId('group-close').addEventListener('click', () => modal.close());
   prev.addEventListener('click', () => move(-1));
   next.addEventListener('click', () => index === items().length - 1 ? modal.close() : move(1));
