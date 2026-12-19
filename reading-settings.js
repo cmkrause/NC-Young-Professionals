@@ -30,7 +30,7 @@ function createSettingsPicker(root, { value, onChange, preview } = {}) {
   const selectedLabel = trigger.querySelector('.settings-select-value');
   const menu = root.querySelector('.settings-select-options');
   const options = [...menu.querySelectorAll('.settings-option')];
-  let selected;
+  let selected, tabbing = false;
   function select(next) {
     const option = options.find(item => item.dataset.value === next);
     if (!option) return;
@@ -68,6 +68,11 @@ function createSettingsPicker(root, { value, onChange, preview } = {}) {
     close(true);
   });
   root.addEventListener('keydown', event => {
+    if (event.key === 'Tab') {
+      tabbing = true;
+      setTimeout(() => { tabbing = false; }, 0);
+      return;
+    }
     if (event.key === 'Escape' && !menu.hidden) {
       event.preventDefault();
       event.stopPropagation();
@@ -88,7 +93,9 @@ function createSettingsPicker(root, { value, onChange, preview } = {}) {
     options[next]?.focus();
   });
   root.addEventListener('focusout', event => {
-    if (!root.contains(event.relatedTarget)) close();
+    // Do not shift the dialog during pointer-down on another control. Its
+    // click handler closes this picker after the click has been delivered.
+    if (tabbing && !root.contains(event.relatedTarget)) close();
   });
   document.addEventListener('click', event => {
     if (!root.contains(event.target)) close();
