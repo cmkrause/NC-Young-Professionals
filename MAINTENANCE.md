@@ -58,7 +58,7 @@ To add a superscript slide reference after text in a question, use a separate pa
 
 
 ## Reading settings
-The sticky header opens a native modal dialog (bottom sheet on phones). Theme, text size, Bible link translation, and font choices save locally on each device. Fonts load only when used. Atkinson is the default; bundled OpenDyslexic, Lexend, and Andika files and their OFL licenses are in `fonts`. Sources: https://github.com/antijingoist/opendyslexic and https://github.com/google/fonts/tree/main/ofl (lexend, andika). Lexend uses browser-synthesized italics; the other options provide native italic styles.
+The sticky header opens a native modal dialog (bottom sheet on phones). Theme, text size, Bible link translation, and font choices save locally on each device. The sermon guide’s Show slide attribution switch defaults to off, hiding the superscript slide citation links without removing them or affecting the slide deck, artwork credits, or quote attributions. The preference saves locally with the other settings and applies to all sermon guides on the same browser. Fonts load only when used. Atkinson is the default; bundled OpenDyslexic, Lexend, and Andika files and their OFL licenses are in `fonts`. Sources: https://github.com/antijingoist/opendyslexic and https://github.com/google/fonts/tree/main/ofl (lexend, andika). Lexend uses browser-synthesized italics; the other options provide native italic styles.
 
 ## Shared video player
 

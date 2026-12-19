@@ -31,6 +31,21 @@ settings.addEventListener('close', () => {
   document.getElementById('translation-info').setAttribute('aria-expanded', 'false');
   settingsOpen.focus();
 });
+// Slide citation links are opt-in and follow the reader across all guides.
+const slideAttributionToggle = document.getElementById('slide-attribution-toggle');
+let showSlideAttribution = false;
+try { showSlideAttribution = localStorage.getItem('gather-slide-attribution') === 'true'; } catch {}
+function applySlideAttribution() {
+  document.body.classList.toggle('show-slide-attribution', showSlideAttribution);
+  slideAttributionToggle?.setAttribute('aria-checked', String(showSlideAttribution));
+}
+applySlideAttribution();
+slideAttributionToggle?.addEventListener('click', () => {
+  showSlideAttribution = !showSlideAttribution;
+  applySlideAttribution();
+  try { localStorage.setItem('gather-slide-attribution', String(showSlideAttribution)); } catch {}
+});
+
 const fontPicker = document.getElementById('reading-font');
 const readingFonts = {
   atkinson: "'Atkinson Hyperlegible Next', system-ui, sans-serif",
@@ -325,7 +340,7 @@ function textHtml(value){
         <rect x="2.5" y="5" width="19" height="14" rx="2"/>
         <path d="M6.5 9h8 M6.5 13h11 M6.5 16h7"/>
       </svg>`;
-      return `${before}<sup><a class="slide-reference" href="#slide-${slide}" data-slide="${slide}" aria-label="Go to slide ${slide}">${icon}${slide}</a></sup>${after}`;
+      return `<span class="slide-citation">${before}<sup><a class="slide-reference" href="#slide-${slide}" data-slide="${slide}" aria-label="Go to slide ${slide}">${icon}${slide}</a></sup></span>${after}`;
     }
     const label=formattedText(text);
     if(!passage)return label;

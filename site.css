@@ -1013,6 +1013,10 @@ body.dark .red-letter {
   color: #ff9292;
 }
 
+body:not(.show-slide-attribution) .slide-citation {
+  display: none;
+}
+
 .slide-reference {
   display: inline-flex;
   align-items: center;
@@ -1139,6 +1143,12 @@ body:has(:is(#reading-settings, #sermon-archive)[open]) { overflow: hidden; }
 #settings-close { border: 0; background: transparent; font-size: 30px; width: 44px; height: 44px; }
 .settings-row { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--line); }
 .settings-row > label, .settings-row > span { font-weight: 600; }
+#slide-attribution-toggle { position: relative; flex: 0 0 52px; width: 52px; height: 44px; border: 0; border-radius: 6px; background: transparent; padding: 0; }
+#slide-attribution-toggle::before { content: ''; position: absolute; inset: 8px 0; border: 1px solid var(--muted); border-radius: 999px; background: var(--selected); }
+#slide-attribution-toggle::after { content: ''; position: absolute; top: 12px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--muted); }
+#slide-attribution-toggle[aria-checked=true]::before { background: var(--text); border-color: var(--text); }
+#slide-attribution-toggle[aria-checked=true]::after { left: 28px; background: var(--bg); }
+label[for="slide-attribution-toggle"] { cursor: pointer; }
 .settings-row select, .settings-row .translation-badge { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; min-height: 44px; width: 180px; max-width: 48vw; }
 .settings-row .translation-picker { position: relative; margin: 0; }
 .settings-row .translation-badge { display: flex; align-items: center; gap: 8px; justify-content: center; cursor: pointer; }
