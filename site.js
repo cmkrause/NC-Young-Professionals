@@ -638,6 +638,18 @@ function groupQuestionList(guide, questions) {
   return `<button type="button" class="follow-ups-toggle" id="follow-ups-toggle" aria-expanded="false" aria-controls="${controls}">Show Follow-Ups</button><ol type="A">${entries}</ol>`;
 }
 
+// Supplementary questions are visible during the sermon week (Pacific calendar dates).
+// Use calendar-day arithmetic so daylight saving changes do not alter the seven-day window.
+function isYoungProfessionalWeek(sermonDate, now = new Date()) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(sermonDate || '')) return false;
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(now).map(({type, value}) => [type, value]));
+  const today = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day));
+  const age = (today - Date.parse(sermonDate + 'T00:00:00Z')) / 86400000;
+  return age >= 0 && age < 7;
+}
+
 function renderGuide(guide, isDraft) {
   history.replaceState(null, '', '?week=' + encodeURIComponent(guide.id) + location.hash);
   document.querySelectorAll('.week').forEach(link => {
@@ -655,8 +667,9 @@ function renderGuide(guide, isDraft) {
   const slides = guide.slides?.length
     ? fold('Slide Deck', slideDeck(guide.slides, slideBackgroundTone), false, 'slide-deck-section')
     : '';
-  const groupQuestions = extraQuestions.length
-    ? fold('NC Young Professionals Discussion Questions', groupQuestionList(guide, extraQuestions))
+  const showYoungProfessional = isYoungProfessionalWeek(guide.date);
+  const groupQuestions = showYoungProfessional && extraQuestions.length
+    ? fold('Young Professional Discussion Questions', groupQuestionList(guide, extraQuestions))
     : '';
 
   document.getElementById('article').innerHTML = `
@@ -666,7 +679,7 @@ function renderGuide(guide, isDraft) {
     ${slides}
     ${fold('Scripture Reading', scriptureReading(guide))}
     ${fold('Big Ideas', list(guide.ideas))}
-    <div class="nc-discussion-wrapper">${fold('NC Discussion Questions', list(guide.questions, 'ol'), false, 'nc-discussion-section')}</div>
+    <div class="nc-discussion-wrapper">${fold('Discussion Questions', list(guide.questions, 'ol'), false, 'nc-discussion-section')}</div>
     ${groupQuestions}`;
 
   setupSlides();
@@ -687,7 +700,7 @@ function renderGuide(guide, isDraft) {
     if (location.hash !== link.hash) history.pushState(null, '', link.hash);
   };
   openLinkedSlide(location.hash);
-  groupMode.setGuide(guide, slideBackground);
+  groupMode.setGuide(guide, slideBackground, showYoungProfessional);
 }
 
 function setupPermalink(id){
@@ -925,7 +938,7 @@ const groupMode = (() => {
     ? value.some(part => part?.text?.trim() && !part.slide)
     : typeof value === 'string' && value.trim().length > 0;
 
-  function setGuide(value, slideBackground) {
+  function setGuide(value, slideBackground, showYoungProfessional = false) {
     if (modal.open) modal.close();
     guide = value;
     sourceBackground = slideBackground;
@@ -935,7 +948,7 @@ const groupMode = (() => {
       const extra = (guide.extra || []).map((text, i) => ({
         text, reading: guide.extraReadings?.[i], follow: guide.extraFollowUps?.[i]
       })).filter(item => hasText(item.text));
-      if (extra.length) sets.yp = extra;
+      if (showYoungProfessional && extra.length) sets.yp = extra;
       if (core.length) sets.nc = core;
     }
     launch.hidden = settingsPanel.hidden = Object.keys(sets).length === 0;
@@ -1080,10 +1093,11 @@ const groupMode = (() => {
     setPicker.replaceChildren(...Object.keys(sets).map(key => {
       const option = document.createElement('option');
       option.value = key;
-      option.textContent = key === 'yp' ? 'Young Professionals' : 'NC Discussion';
+      option.textContent = key === 'yp' ? 'Young Professional Questions' : 'Discussion Questions';
       return option;
     }));
-    setPicker.value = activeSets.get(guide.id) || Object.keys(sets)[0];
+    const rememberedSet = activeSets.get(guide.id);
+    setPicker.value = Object.hasOwn(sets, rememberedSet) ? rememberedSet : Object.keys(sets)[0];
     byId('group-set-label').hidden = Object.keys(sets).length < 2;
     index = positions.get(currentKey()) || 0;
     status.hidden = true;
