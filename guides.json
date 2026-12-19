@@ -132,7 +132,8 @@
       "file": "guides/2026-12-13.json",
       "series": "before-the-carols",
       "speaker": "Darrin Cantrell",
-      "notification_attempt_id": "374f5710-7565-45cc-8108-4da8ffea6040"
+      "notification_sent_at": "2026-12-19T23:26:19+00:00",
+      "groupme_message_id": "179772277921553791"
     }
   ]
 }
