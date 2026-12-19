@@ -97,9 +97,9 @@ function slideDeck(slides, backgroundTone = 'light') {
         ${slides.map(renderSlide).join('')}
       </div>
       <div class="slide-controls">
-        <button id="slide-prev" aria-label="Previous slide">‹</button>
+        <button id="slide-prev" aria-label="Previous slide"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg></button>
         <span id="slide-count" class="slide-count" aria-live="polite">1 / ${slides.length}</span>
-        <button id="slide-next" aria-label="Next slide">›</button>
+        <button id="slide-next" aria-label="Next slide"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
     </div>`;
 }
@@ -253,30 +253,10 @@ function textHtml(value){
   }).join('');
 }
 async function setupTranslations(){
-  const catalog=await readJson('translations.json');
-  const versions=catalog.translations.slice().sort((a,b)=>a.abbreviation.localeCompare(b.abbreviation,'en'));
-  const picker=document.getElementById('translation-picker');
-  const options=document.getElementById('translation-options');
-  let preferred;
-  try{preferred=localStorage.getItem('gather-bible-translation')}catch{}
-  options.innerHTML = versions.map(({ abbreviation, name }) => `
-    <button type="button" class="settings-option" data-value="${esc(abbreviation)}" data-label="${esc(abbreviation)}" aria-pressed="false">
-      <span class="settings-option-copy"><span class="settings-option-name"><b>${esc(abbreviation)}</b> — ${esc(name)}</span></span>
-    </button>`).join('');
-  function applyTranslation(version){
+  await setupTranslationPicker(await readJson('translations.json'), version => {
     selectedTranslation=version;
     document.querySelectorAll('a[data-passage]').forEach(link=>{link.href=bibleUrl(link.dataset.passage)});
-  }
-  applyTranslation(versions.find(version=>version.abbreviation===preferred)
-    ??versions.find(version=>version.abbreviation===catalog.default));
-  createSettingsPicker(picker, {
-    value: selectedTranslation.abbreviation,
-    onChange(value) {
-      applyTranslation(versions.find(version=>version.abbreviation===value));
-      try{localStorage.setItem('gather-bible-translation',value)}catch{}
-    }
   });
-  picker.hidden=false;
 }
 function list(items, tag = 'ul', type = '') {
   const listType = type ? ` type="${type}"` : '';
@@ -345,8 +325,13 @@ async function show(id){
 }
 // Compact metadata for series badges; other dates keep their full formatting.
 function seriesPartDate(value, currentYear = new Date().getFullYear()) {
+  return headerDate(value, currentYear, 'short');
+}
+
+/* Shared metadata date formatter. */
+function headerDate(value, currentYear = new Date().getFullYear(), month = 'long') {
   const date = new Date(value + 'T12:00:00');
-  const options = { month: 'short', day: 'numeric' };
+  const options = { month, day: 'numeric' };
   if (date.getFullYear() !== currentYear) options.year = 'numeric';
   return new Intl.DateTimeFormat('en-US', options).format(date);
 }
@@ -420,7 +405,7 @@ function sermonHeading(guide) {
   const badges = parts.map((part, index) => {
     const label = esc(part.partLabel);
     const tooltipId = 'series-part-info-' + index;
-    const info = esc(seriesPartDate(part.date)) + (part.speaker ? ' • ' + esc(part.speaker) : '');
+    const info = esc([part.speaker, seriesPartDate(part.date)].filter(Boolean).join(' · '));
     const attributes = `aria-describedby="${tooltipId}" aria-label="${label}: ${esc(part.sermonTitle)}"`;
     const badge = part.id === guide.id
       ? `<span class="series-part" aria-current="page" tabindex="0" ${attributes}>${label}</span>`
@@ -435,12 +420,6 @@ function sermonHeading(guide) {
     <h1>${esc(guide.sermonTitle)}</h1>`;
 }
 
-function headerDate(value, currentYear = new Date().getFullYear()) {
-  const day = new Date(value + 'T12:00:00');
-  const options = { month: 'long', day: 'numeric' };
-  if (day.getFullYear() !== currentYear) options.year = 'numeric';
-  return day.toLocaleDateString('en-US', options);
-}
 
 function guideHeader(guide, isDraft) {
   return `
@@ -448,13 +427,13 @@ function guideHeader(guide, isDraft) {
     <div class="guide-heading">
       ${sermonHeading(guide)}
       <div class="date-share">
-        <p class="subtitle">${guide.speaker ? '<a class="speaker-link" title="See other sermons by ' + esc(guide.speaker) + '" href="?speaker=' + encodeURIComponent(guide.speaker) + '">' + browseIcon('speaker') + esc(guide.speaker) + '</a> ' : ''}<span class="guide-date">${esc(headerDate(guide.date))}</span></p>
+        <p class="subtitle">${guide.speaker ? '<a class="speaker-link" title="See other sermons by ' + esc(guide.speaker) + '" href="?speaker=' + encodeURIComponent(guide.speaker) + '">' + browseIcon('speaker') + esc(guide.speaker) + '</a><span aria-hidden="true" class="metadata-separator">·</span> ' : ''}<span class="guide-date">${esc(headerDate(guide.date))}</span></p>
       </div>
-      <button class="copy-link" id="copy-link" aria-label="Copy link to this week" title="Copy link to this week">
-        <span aria-hidden="true">🔗</span>
+      <button class="copy-link ui-icon-button" id="copy-link" aria-label="Copy guide link" data-tooltip="Copy guide link">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a4 4 0 0 0 6 .4l4-4a4 4 0 0 0-5.7-5.7l-2.3 2.3M14 11a4 4 0 0 0-6-.4l-4 4a4 4 0 0 0 5.7 5.7l2.3-2.3"/></svg>
       </button>
       <span class="share-status" id="share-status" role="status"></span>
-      <input class="permalink-field" id="permalink-field" aria-label="Link to this week" readonly hidden>
+      <input class="permalink-field" id="permalink-field" aria-label="Guide link" readonly hidden>
     </div>`;
 }
 
@@ -510,7 +489,7 @@ function groupQuestionList(guide, questions) {
     return `<li><p>${reading ? `${textHtml(reading)} ` : ''}${textHtml(question)}</p>${followUp ? `<ul id="group-follow-up-${index}" class="group-follow-up" hidden><li>${textHtml(followUp)}</li></ul>` : ''}</li>`;
   }).join('');
   const controls = guide.extraFollowUps.map((text, index) => text ? `group-follow-up-${index}` : '').filter(Boolean).join(' ');
-  return `<button type="button" class="follow-ups-toggle" id="follow-ups-toggle" aria-expanded="false" aria-controls="${controls}">Show Follow-Ups</button><ol type="A">${entries}</ol>`;
+  return `<button type="button" class="follow-ups-toggle" id="follow-ups-toggle" aria-expanded="false" aria-controls="${controls}">Show follow-ups</button><ol type="A">${entries}</ol>`;
 }
 
 // Supplementary questions are visible during the sermon week (Pacific calendar dates).
@@ -564,7 +543,7 @@ function renderGuide(guide, isDraft) {
     const show = followUpsToggle.getAttribute('aria-expanded') !== 'true';
     document.querySelectorAll('.group-follow-up').forEach(item => { item.hidden = !show; });
     followUpsToggle.setAttribute('aria-expanded', String(show));
-    followUpsToggle.textContent = show ? 'Hide Follow-Ups' : 'Show Follow-Ups';
+    followUpsToggle.textContent = show ? 'Hide follow-ups' : 'Show follow-ups';
   });
   setupSlideBackground(document.querySelector('.slide-deck-section'), slideBackground);
   document.getElementById('article').onclick = event => {
@@ -628,9 +607,8 @@ archiveDialog.addEventListener('close', () => {
 
 function sermonArchiveEntry(guide) {
   const title = guide.sermonTitle || guide.title;
-  const part = guide.partLabel ? '<span class="archive-part">' + esc(guide.partLabel) + ' · </span>' : '';
-  const metadata = seriesPartDate(guide.date) + (guide.speaker ? ' • ' + guide.speaker : '');
-  return `<a class="week" href="?week=${encodeURIComponent(guide.id)}" data-id="${esc(guide.id)}" aria-current="false"><strong class="archive-sermon-title">${part}${esc(title)}</strong><span class="archive-metadata">${esc(metadata)}</span></a>`;
+  const metadata = [guide.partLabel, guide.speaker, seriesPartDate(guide.date)].filter(Boolean).join(' · ');
+  return `<a class="week" href="?week=${encodeURIComponent(guide.id)}" data-id="${esc(guide.id)}" aria-current="false"><strong class="archive-sermon-title">${esc(title)}</strong><span class="archive-metadata">${esc(metadata)}</span></a>`;
 }
 function groupedSermonArchive(entries) {
   const groups = [];
@@ -677,8 +655,8 @@ function collectionSermonEntry(entry, kind) {
     <h2><a href="?week=${encodeURIComponent(entry.id)}">${esc(entry.sermonTitle || entry.title)}</a></h2>
     ${kind === 'series'
       ? (entry.partLabel ? `<p class="speaker-series">${esc(entry.partLabel)}</p>` : '')
-      : (series ? `<p class="speaker-series"><em><a class="browse-series" title="See other sermons in the ${esc(series)} series" href="?series=${encodeURIComponent(entry.series)}">${browseIcon('series')}${esc(series)}</a>${entry.partLabel ? ' • ' + esc(entry.partLabel) : ''}</em></p>` : '')}
-    <p class="speaker-date">${entry.speaker ? `<a class="speaker-link" title="See other sermons by ${esc(entry.speaker)}" href="?speaker=${encodeURIComponent(entry.speaker)}">${browseIcon('speaker')}${esc(entry.speaker)}</a> • ` : ''}${esc(date(entry.date))}</p>
+      : (series ? `<p class="speaker-series"><em><a class="browse-series" title="See other sermons in the ${esc(series)} series" href="?series=${encodeURIComponent(entry.series)}">${browseIcon('series')}${esc(series)}</a>${entry.partLabel ? ' · ' + esc(entry.partLabel) : ''}</em></p>` : '')}
+    <p class="speaker-date">${entry.speaker ? `<a class="speaker-link" title="See other sermons by ${esc(entry.speaker)}" href="?speaker=${encodeURIComponent(entry.speaker)}">${browseIcon('speaker')}${esc(entry.speaker)}</a> · ` : ''}${esc(headerDate(entry.date))}</p>
     <div class="speaker-sermon-body"><div class="speaker-description"><p role="status">Loading description…</p></div></div>
   </section>`;
 }
@@ -924,7 +902,7 @@ const groupMode = (() => {
     progress.setAttribute('aria-valuenow', String(index + 1));
     progress.innerHTML = entries.map((_, i) => '<span class="' + (i < index ? 'complete' : i === index ? 'current' : '') + '"></span>').join('');
     prev.disabled = index === 0;
-    next.innerHTML = index === entries.length - 1 ? 'Finish <span aria-hidden="true">✓</span>' : 'Next question <span aria-hidden="true">→</span>';
+    next.innerHTML = index === entries.length - 1 ? 'Finish <span aria-hidden="true">✓</span>' : 'Next question <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg>';
     fitQuestion();
     content.scrollTop = 0;
   }
@@ -974,7 +952,7 @@ const groupMode = (() => {
     setPicker.replaceChildren(...Object.keys(sets).map(key => {
       const option = document.createElement('option');
       option.value = key;
-      option.textContent = key === 'yp' ? 'Young Professional Questions' : 'Discussion Questions';
+      option.textContent = key === 'yp' ? 'Young Professional Discussion Questions' : 'Discussion Questions';
       return option;
     }));
     const rememberedSet = activeSets.get(guide.id);
