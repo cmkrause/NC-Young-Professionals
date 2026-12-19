@@ -166,3 +166,29 @@ setReadingSize();
 smaller.onclick = () => resizeText(-10);
 larger.onclick = () => resizeText(10);
 matchMedia('(max-width:500px)').addEventListener('change', setReadingSize);
+
+// Shared translation picker; each page supplies its own link updater.
+const escapeSetting = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+async function setupTranslationPicker(catalog, applyTranslation){
+  const versions=catalog.translations.slice().sort((a,b)=>a.abbreviation.localeCompare(b.abbreviation,'en'));
+  const picker=document.getElementById('translation-picker');
+  const options=document.getElementById('translation-options');
+  let preferred;
+  try{preferred=localStorage.getItem('gather-bible-translation')}catch{}
+  options.innerHTML = versions.map(({ abbreviation, name }) => `
+    <button type="button" class="settings-option" data-value="${escapeSetting(abbreviation)}" data-label="${escapeSetting(abbreviation)}" aria-pressed="false">
+      <span class="settings-option-copy"><span class="settings-option-name"><b>${escapeSetting(abbreviation)}</b> — ${escapeSetting(name)}</span></span>
+    </button>`).join('');
+  const chosen = versions.find(version=>version.abbreviation===preferred)
+    ??versions.find(version=>version.abbreviation===catalog.default) ?? versions[0];
+  if (!chosen) return;
+  applyTranslation(chosen);
+  createSettingsPicker(picker, {
+    value: chosen.abbreviation,
+    onChange(value) {
+      applyTranslation(versions.find(version=>version.abbreviation===value));
+      try{localStorage.setItem('gather-bible-translation',value)}catch{}
+    }
+  });
+  picker.hidden=false;
+}
