@@ -1,0 +1,100 @@
+/* The printer and copy-link controls share the existing heading action area. */
+.guide-heading > .guide-actions {
+  grid-area: permalink;
+  align-self: center;
+  justify-self: end;
+  display: flex;
+  flex-direction: column;
+}
+@media screen and (min-width: 701px) {
+  .guide-heading { grid-template-columns: minmax(0, 1fr) 88px; }
+  .guide-heading > .guide-actions { flex-direction: row; }
+}
+
+/* The print copy is generated from the same data and never displayed on screen. */
+.print-guide { display: none; }
+
+@page { size: letter; margin: .65in; }
+
+@media print {
+  body:has(#article > .print-guide),
+  body.dark:has(#article > .print-guide) {
+    color-scheme: light;
+    --bg: #fff;
+    --text: #000;
+    --muted: #000;
+    --link: #000;
+    --line: #777;
+    background: #fff;
+    color: #000;
+    overflow: visible;
+  }
+  body:has(#article > .print-guide) > :not(.shell),
+  body:has(#article > .print-guide) .shell > header,
+  body:has(#article > .print-guide) #seasonal-resources,
+  #article:has(> .print-guide) > :not(.print-guide) {
+    display: none !important;
+  }
+  body:has(#article > .print-guide) .shell {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+  body:has(#article > .print-guide) #article {
+    padding: 0;
+    overflow: visible;
+  }
+  .print-guide {
+    display: block !important;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: 1.4;
+    color: #000;
+    overflow-wrap: anywhere;
+  }
+  .print-guide .print-heading {
+    break-inside: avoid;
+    break-after: avoid;
+    border-bottom: 1px solid #777;
+    padding-bottom: .6em;
+    margin-bottom: .7em;
+  }
+  .print-guide .print-series,
+  .print-guide .print-metadata,
+  .print-guide .print-draft {
+    font-size: .92em;
+    margin: 0;
+  }
+  .print-guide h1 {
+    margin: .15em 0 .2em;
+    font-size: 1.56em;
+  }
+  .print-guide h2 {
+    font-size: 1.28em;
+    margin: 0 0 .35em;
+    break-after: avoid;
+  }
+  .print-guide .print-section { margin: 0 0 1em; }
+  .print-guide p { margin: 0 0 .45em; orphans: 2; widows: 2; }
+  .print-guide blockquote {
+    margin: 0 0 .4em;
+    padding-left: .8em;
+    border-left: 1px solid #777;
+  }
+  .print-guide .credit { font-size: .9em; }
+  .print-guide ol, .print-guide ul {
+    padding-inline-start: 1.5em;
+    margin: 0;
+  }
+  .print-guide li {
+    margin: 0 0 .5em;
+    padding-inline-start: .15em;
+    break-inside: avoid;
+  }
+  .print-guide li:last-child { margin-bottom: 0; }
+  .print-guide .print-questions > ol > li > p { margin-bottom: .25em; }
+  .print-guide .group-follow-up { font-size: .95em; color: #000; }
+  .print-guide .red-letter { color: #000 !important; }
+  .print-guide a { color: #000; text-decoration: none; }
+  .print-guide .slide-citation { display: none !important; }
+}

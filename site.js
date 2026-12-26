@@ -429,9 +429,12 @@ function guideHeader(guide, isDraft) {
       <div class="date-share">
         <p class="subtitle">${guide.speaker ? '<a class="speaker-link" title="See other sermons by ' + esc(guide.speaker) + '" href="?speaker=' + encodeURIComponent(guide.speaker) + '">' + browseIcon('speaker') + esc(guide.speaker) + '</a><span aria-hidden="true" class="metadata-separator">·</span> ' : ''}<span class="guide-date">${esc(headerDate(guide.date))}</span></p>
       </div>
-      <button class="copy-link ui-icon-button" id="copy-link" aria-label="Copy guide link" data-tooltip="Copy guide link">
+      <div class="guide-actions"><button type="button" class="copy-link ui-icon-button" id="copy-link" aria-label="Copy guide link" data-tooltip="Copy guide link">
         <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a4 4 0 0 0 6 .4l4-4a4 4 0 0 0-5.7-5.7l-2.3 2.3M14 11a4 4 0 0 0-6-.4l-4 4a4 4 0 0 0 5.7 5.7l2.3-2.3"/></svg>
       </button>
+      <button type="button" class="ui-icon-button" id="print-guide-button" aria-label="Print Guide" data-tooltip="Print Guide">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M18 12h1"/></svg>
+      </button></div>
       <span class="share-status" id="share-status" role="status"></span>
       <input class="permalink-field" id="permalink-field" aria-label="Guide link" readonly hidden>
     </div>`;
@@ -481,13 +484,14 @@ function openLinkedSlide(fragment) {
   return true;
 }
 
-function groupQuestionList(guide, questions) {
+function groupQuestionList(guide, questions, forPrint = false) {
   if (!guide.extraFollowUps) return list(questions, 'ol', 'A');
   const entries = questions.map((question, index) => {
     const reading = guide.extraReadings?.[index];
     const followUp = guide.extraFollowUps[index];
-    return `<li><p>${reading ? `${textHtml(reading)} ` : ''}${textHtml(question)}</p>${followUp ? `<ul id="group-follow-up-${index}" class="group-follow-up" hidden><li>${textHtml(followUp)}</li></ul>` : ''}</li>`;
+    return `<li><p>${reading ? `${textHtml(reading)} ` : ''}${textHtml(question)}</p>${followUp ? `<ul class="group-follow-up"${forPrint ? '' : ` id="group-follow-up-${index}" hidden`}><li>${textHtml(followUp)}</li></ul>` : ''}</li>`;
   }).join('');
+  if (forPrint) return `<ol type="A">${entries}</ol>`;
   const controls = guide.extraFollowUps.map((text, index) => text ? `group-follow-up-${index}` : '').filter(Boolean).join(' ');
   return `<button type="button" class="follow-ups-toggle" id="follow-ups-toggle" aria-expanded="false" aria-controls="${controls}">Show follow-ups</button><ol type="A">${entries}</ol>`;
 }
@@ -502,6 +506,27 @@ function isYoungProfessionalWeek(sermonDate, now = new Date()) {
   const today = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day));
   const age = (today - Date.parse(sermonDate + 'T00:00:00Z')) / 86400000;
   return age >= 0 && age < 7;
+}
+
+// Print uses the same guide and text renderers, independently of the open/closed
+// reading sections. No video, slide deck, or interactive elements are duplicated.
+function printableGuide(guide, isDraft, showYoungProfessional, extraQuestions) {
+  const series = [seriesById.get(guide.series)?.name, guide.partLabel].filter(Boolean).join(' · ');
+  const metadata = [guide.speaker, date(guide.date)].filter(Boolean).join(' · ');
+  const section = (title, content, className = '') => `<section class="print-section ${className}"><h2>${title}</h2>${content}</section>`;
+  return `<div class="print-guide" hidden>
+    ${isDraft ? '<p class="print-draft">Unlisted draft</p>' : ''}
+    <div class="print-heading">
+      ${series ? `<p class="print-series">${esc(series)}</p>` : ''}
+      <h1>${esc(guide.sermonTitle || guide.title)}</h1>
+      <p class="print-metadata">${esc(metadata)}</p>
+    </div>
+    ${guide.description?.length ? section('Description', guide.description.map(paragraph => '<p>' + descriptionHtml(paragraph) + '</p>').join('')) : ''}
+    ${section('Scripture Reading', scriptureReading(guide))}
+    ${section('Big Ideas', list(guide.ideas))}
+    ${section('Discussion Questions', list(guide.questions, 'ol'), 'print-questions')}
+    ${showYoungProfessional && extraQuestions.length ? section('Young Professional Discussion Questions', groupQuestionList(guide, extraQuestions, true), 'print-questions') : ''}
+  </div>`;
 }
 
 function renderGuide(guide, isDraft) {
@@ -534,8 +559,10 @@ function renderGuide(guide, isDraft) {
     ${fold('Scripture Reading', scriptureReading(guide))}
     ${fold('Big Ideas', list(guide.ideas))}
     <div class="nc-discussion-wrapper">${fold('Discussion Questions', list(guide.questions, 'ol'), false, 'nc-discussion-section')}</div>
-    ${groupQuestions}`;
+    ${groupQuestions}
+    ${printableGuide(guide, isDraft, showYoungProfessional, extraQuestions)}`;
 
+  document.getElementById('print-guide-button').addEventListener('click', () => window.print());
   setupSlides();
   setupPermalink(guide.id);
   const followUpsToggle = document.getElementById('follow-ups-toggle');
